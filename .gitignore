@@ -1,0 +1,7 @@
+# Match caches, generated reports, and secrets
+data/
+__pycache__/
+*.pyc
+.env*
+*.key
+*.pem

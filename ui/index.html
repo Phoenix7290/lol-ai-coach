@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoL AI Coach — 2º Monitor</title>
+  <style>
+    :root {
+      --bg: #0b0f17; --card: #131a26; --border: #232f45;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+      --gold: #f59e0b; --danger: #ef4444; --ok: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    h1 { font-size: 18px; margin: 0; color: var(--accent); }
+    .tabs { display: flex; gap: 8px; }
+    button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button.active, button.primary { background: var(--accent); color: #081018; border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px; }
+    pre { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, monospace; font-size: 12.5px; line-height: 1.5; margin: 0; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge.on { background: rgba(34,197,94,.18); color: var(--ok); }
+    .badge.off { background: rgba(239,68,68,.18); color: var(--danger); }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    select, input { background: #0d131d; color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; }
+    .player { padding: 6px 0; border-bottom: 1px solid #1b2434; font-size: 13px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>LoL AI Coach <span id="meta" style="font-size:12px;color:var(--muted);font-weight:400;"></span></h1>
+    </div>
+    <div class="tabs">
+      <button id="tab-live-btn" class="active" onclick="switchTab('live')">Ao Vivo / Replay (2999)</button>
+      <button id="tab-post-btn" onclick="switchTab('post')">Pós-Partida (Match-V5)</button>
+    </div>
+  </header>
+
+  <section id="tab-live">
+    <div class="row">
+      <span id="live-status" class="badge off">Aguardando jogo/replay na porta 2999...</span>
+      <button class="primary" id="btn-live-coach" onclick="askLiveCoach()">Analisar Build Agora (IA Local)</button>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Recomendação Instantânea do Coach</h2>
+        <pre id="live-tip">Abra uma partida ou Replay (.rofl) no Windows e clique em "Analisar Build Agora".</pre>
+      </div>
+      <div class="card">
+        <h2>Inimigos & Itens em Tempo Real</h2>
+        <div id="live-enemies" style="color:var(--muted);font-size:13px;">Sem dados ao vivo.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-post" class="hidden">
+    <div class="row">
+      <select id="match-select" onchange="loadMatch()"></select>
+      <input id="new-match-id" placeholder="Ou cole um Match ID (ex: BR1_3299815791)" size="28" />
+      <button class="primary" id="btn-analyze" onclick="analyzeMatch()">Analisar com IA Local</button>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Relatório do Coach (Ollama Local)</h2>
+        <pre id="post-report">Selecione uma partida.</pre>
+      </div>
+      <div class="card">
+        <h2>Dossiê Determinístico (Dados Reais)</h2>
+        <pre id="post-dossier"></pre>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function switchTab(t) {
+      document.getElementById('tab-live').classList.toggle('hidden', t !== 'live');
+      document.getElementById('tab-post').classList.toggle('hidden', t !== 'post');
+      document.getElementById('tab-live-btn').classList.toggle('active', t === 'live');
+      document.getElementById('tab-post-btn').classList.toggle('active', t === 'post');
+    }
+
+    async function refreshMatches() {
+      const res = await fetch('/api/matches');
+      const data = await res.json();
+      document.getElementById('meta').textContent = `Patch ${data.patch} • Modelo ${data.model}`;
+      const sel = document.getElementById('match-select');
+      sel.innerHTML = '';
+      data.matches.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.matchId;
+        opt.textContent = m.matchId + (m.hasReport ? ' ✓' : '');
+        sel.appendChild(opt);
+      });
+      if (data.matches.length) loadMatch();
+    }
+
+    async function loadMatch() {
+      const id = document.getElementById('match-select').value;
+      if (!id) return;
+      const res = await fetch(`/api/match?id=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      document.getElementById('post-dossier').textContent = data.dossier || '(Dossiê ainda não gerado)';
+      document.getElementById('post-report').textContent = data.report || '(Clique em "Analisar com IA Local")';
+    }
+
+    async function analyzeMatch() {
+      const id = document.getElementById('new-match-id').value.trim() || document.getElementById('match-select').value;
+      if (!id) return;
+      const btn = document.getElementById('btn-analyze');
+      btn.disabled = true; btn.textContent = 'Analisando...';
+      try {
+        const res = await fetch('/api/match/analyze', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ matchId: id })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        document.getElementById('post-dossier').textContent = data.dossier;
+        document.getElementById('post-report').textContent = data.report;
+        await refreshMatches();
+      } catch (e) {
+        alert('Erro: ' + e.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Analisar com IA Local';
+      }
+    }
+
+    async function pollLive() {
+      try {
+        const res = await fetch('/api/live');
+        const data = await res.json();
+        const badge = document.getElementById('live-status');
+        if (data.online) {
+          const s = data.summary;
+          badge.className = 'badge on';
+          badge.textContent = `ONLINE • ${s.myChampion} • ${s.gameTimeMin}m • ${s.currentGold}g`;
+          document.getElementById('live-enemies').innerHTML = s.enemies.map(e =>
+            `<div class="player"><b>${e.champion}</b> (${e.kda} | ${e.cs} CS) — ${(e.items || []).join(', ') || 'Sem itens'}</div>`
+          ).join('');
+        } else {
+          badge.className = 'badge off';
+          badge.textContent = 'Offline (abra uma partida ou replay no Windows)';
+        }
+      } catch {}
+    }
+
+    async function askLiveCoach() {
+      const btn = document.getElementById('btn-live-coach');
+      btn.disabled = true; btn.textContent = 'Pensando...';
+      try {
+        const res = await fetch('/api/live/coach', { method: 'POST' });
+        const data = await res.json();
+        document.getElementById('live-tip').textContent = data.tip || data.error;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Analisar Build Agora (IA Local)';
+      }
+    }
+
+    refreshMatches();
+    setInterval(pollLive, 3000);
+    pollLive();
+  </script>
+</body>
+</html>
