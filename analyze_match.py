@@ -173,6 +173,10 @@ def build_match_dossier(
     deaths: list[dict] = []
     objectives: list[dict] = []
 
+    # Track enemy participation in player's deaths
+    killed_me: dict[int, int] = {}
+    assisted_me: dict[int, int] = {}
+
     for frame in frames:
         for ev in frame.get("events", []):
             etype = ev.get("type")
@@ -185,17 +189,21 @@ def build_match_dossier(
                 iname = meta.get("name", f"Item {iid}")
                 # Skip consumables/trinkets for clarity if desired, keep wards/boots/components
                 if iid not in (2003, 2031, 2055, 3340, 3363, 3364):
-                    tag = "[Fechado]" if meta.get("is_completed") else "[Comp]"
-                    purchases.append(f"{ts_min:.1f}m: {iname} {tag}")
+                    tag = "Fechado" if meta.get("is_completed") else "Comp"
+                    g = meta.get("gold", 0)
+                    g_txt = f" {g}g" if g else ""
+                    purchases.append(f"{ts_min:.1f}m: {iname} [{tag}{g_txt}]")
 
             elif etype == "CHAMPION_KILL" and ev.get("victimId") == my_pid:
                 killer_id = ev.get("killerId", 0)
+                if killer_id in by_pid:
+                    killed_me[killer_id] = killed_me.get(killer_id, 0) + 1
                 killer = by_pid.get(killer_id, {}).get("championName", "Execução/Torre")
-                assists = [
-                    by_pid[aid]["championName"]
-                    for aid in ev.get("assistingParticipantIds", [])
-                    if aid in by_pid
-                ]
+                assists = []
+                for aid in ev.get("assistingParticipantIds", []):
+                    if aid in by_pid:
+                        assisted_me[aid] = assisted_me.get(aid, 0) + 1
+                        assists.append(by_pid[aid]["championName"])
                 pos = ev.get("position", {})
                 zone = classify_map_zone(pos.get("x", 0), pos.get("y", 0))
                 deaths.append(
@@ -219,18 +227,21 @@ def build_match_dossier(
                     }
                 )
 
-    # Correlate deaths with enemy objectives taken within 75s after death
+    # Correlate deaths with enemy objectives taken within 75s after death + chain deaths
     death_lines = []
-    for d in deaths:
+    for idx, d in enumerate(deaths):
         near_objs = [
             f"{o['sub']}@{o['min']}m"
             for o in objectives
             if 0 <= (o["ts_ms"] - d["ts_ms"]) <= 75000
         ]
+        chain = ""
+        if idx > 0 and (d["ts_ms"] - deaths[idx - 1]["ts_ms"]) <= 240000:
+            chain = " [CRISE: morte em cadeia <4m]"
         assist_txt = f" (+{','.join(d['assists'])})" if d["assists"] else " (solo)"
         obj_txt = f" -> Objetivos logo após: {', '.join(near_objs)}" if near_objs else ""
         death_lines.append(
-            f"- {d['min']}m em [{d['zone']}] morto por {d['killer']}{assist_txt}{obj_txt}"
+            f"- {d['min']}m em [{d['zone']}] morto por {d['killer']}{assist_txt}{chain}{obj_txt}"
         )
 
     # Gold/CS checkpoints at 10m, 15m, 20m, 30m
@@ -244,8 +255,10 @@ def build_match_dossier(
                 opf = frames[target_m]["participantFrames"][str(opp["participantId"])]
                 opp_g = opf["totalGold"]
                 opp_cs = opf["minionsKilled"] + opf["jungleMinionsKilled"]
+                diff_g = my_g - opp_g
+                state = "NA FRENTE" if diff_g >= 300 else ("ATRÁS" if diff_g <= -300 else "EMPATE")
                 checkpoints.append(
-                    f"{target_m}m: {my_g}g ({my_g - opp_g:+d}g vs {opp['championName']}), {my_cs} CS ({my_cs - opp_cs:+d})"
+                    f"{target_m}m: {my_g}g ({state} {diff_g:+d}g vs {opp['championName']}), {my_cs} CS ({my_cs - opp_cs:+d})"
                 )
             else:
                 checkpoints.append(f"{target_m}m: {my_g}g, {my_cs} CS")
@@ -272,15 +285,46 @@ def build_match_dossier(
             f"- {p['championName']} ({p['teamPosition']}): {p['kills']}/{p['deaths']}/{p['assists']} | Dano: {p['totalDamageDealtToChampions']:,} | Itens: {fmt_items(p)}"
         )
 
+    # Compute 15m gold diff vs direct lane opponent for each enemy
+    ally_by_pos = {a["teamPosition"]: a for a in allies if a.get("teamPosition")}
+    f15 = frames[15]["participantFrames"] if len(frames) > 15 else {}
+
+    def enemy_gold_diff_15(e: dict) -> int:
+        if not f15:
+            return 0
+        counterpart = ally_by_pos.get(e.get("teamPosition", ""))
+        if not counterpart:
+            return 0
+        eg = f15.get(str(e["participantId"]), {}).get("totalGold", 0)
+        ag = f15.get(str(counterpart["participantId"]), {}).get("totalGold", 0)
+        return eg - ag
+
+    def threat_score(e: dict) -> float:
+        pid = e["participantId"]
+        km = killed_me.get(pid, 0)
+        am = assisted_me.get(pid, 0)
+        gd15 = enemy_gold_diff_15(e)
+        dmg = e["totalDamageDealtToChampions"]
+        return km * 3.5 + am * 1.5 + max(-2.0, gd15 / 600.0) + (dmg / 15000.0)
+
     lines.append("")
-    lines.append("--- TIME INIMIGO (ORDENADO POR DANO REAL) ---")
-    enemies_sorted = sorted(
-        enemies, key=lambda x: x["totalDamageDealtToChampions"], reverse=True
-    )
+    lines.append("--- TIME INIMIGO (ORDENADO POR AMEAÇA REAL AO JOGADOR) ---")
+    enemies_sorted = sorted(enemies, key=threat_score, reverse=True)
     for rank, p in enumerate(enemies_sorted, start=1):
-        tag = f" [TOP {rank} DANO]" if rank <= 2 else ""
+        pid = p["participantId"]
+        part_count = killed_me.get(pid, 0) + assisted_me.get(pid, 0)
+        gd15 = enemy_gold_diff_15(p)
+        if not f15:
+            gd_txt = "N/A"
+        elif gd15 >= 300:
+            gd_txt = f"GANHOU LANE (+{gd15}g@15m)"
+        elif gd15 <= -300:
+            gd_txt = f"PERDEU LANE ({gd15}g@15m)"
+        else:
+            gd_txt = f"EMPATE ({gd15:+d}g@15m)"
+        tag = f" [AMEAÇA REAL #{rank}]" if rank <= 2 else ""
         lines.append(
-            f"- {p['championName']} ({p['teamPosition']}){tag}: {p['kills']}/{p['deaths']}/{p['assists']} | Dano: {p['totalDamageDealtToChampions']:,} (Fís:{p['physicalDamageDealtToChampions']:,} / Mág:{p['magicDamageDealtToChampions']:,}) | Itens: {fmt_items(p)}"
+            f"- {p['championName']} ({p['teamPosition']}){tag}: {p['kills']}/{p['deaths']}/{p['assists']} | Matou/Assistiu você: {part_count}x | Ouro vs oponente: {gd_txt} | Dano: {p['totalDamageDealtToChampions']:,} (Fís:{p['physicalDamageDealtToChampions']:,} / Mág:{p['magicDamageDealtToChampions']:,}) | Tanqueou:{p['totalDamageTaken']:,} | Itens: {fmt_items(p)}"
         )
 
     lines.append("")
