@@ -47,6 +47,7 @@
       <span id="live-status" class="badge off">Aguardando jogo/replay na porta 2999...</span>
       <button class="primary" id="btn-live-coach" onclick="askLiveCoach()">Analisar Build Agora (IA Local)</button>
     </div>
+    <div id="live-alerts" class="hidden" style="background:rgba(239,68,68,.15);border:1px solid var(--danger);color:#fecaca;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-weight:600;font-size:13.5px;"></div>
     <div class="grid">
       <div class="card">
         <h2>Recomendação Instantânea do Coach</h2>
@@ -138,14 +139,27 @@
         const badge = document.getElementById('live-status');
         if (data.online) {
           const s = data.summary;
+          const tr = data.tracker || {};
           badge.className = 'badge on';
           badge.textContent = `ONLINE • ${s.myChampion} • ${s.gameTimeMin}m • ${s.currentGold}g`;
+          const alertsBox = document.getElementById('live-alerts');
+          if (tr.alerts && tr.alerts.length) {
+            alertsBox.classList.remove('hidden');
+            alertsBox.innerHTML = tr.alerts.map(a => `<div>⚠️ ${a}</div>`).join('');
+          } else {
+            alertsBox.classList.add('hidden');
+          }
+          if (tr.autoTip && tr.autoTipTime !== window._lastAutoTipTime) {
+            window._lastAutoTipTime = tr.autoTipTime;
+            document.getElementById('live-tip').textContent = `[Auto-Análise @ ${tr.autoTipTime}m]\n\n${tr.autoTip}`;
+          }
           document.getElementById('live-enemies').innerHTML = s.enemies.map(e =>
             `<div class="player"><b>${e.champion}</b> (${e.kda} | ${e.cs} CS) — ${(e.items || []).join(', ') || 'Sem itens'}</div>`
           ).join('');
         } else {
           badge.className = 'badge off';
           badge.textContent = 'Offline (abra uma partida ou replay no Windows)';
+          document.getElementById('live-alerts').classList.add('hidden');
         }
       } catch {}
     }

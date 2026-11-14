@@ -7,6 +7,7 @@ Zero external dependencies (Python 3.10+ stdlib only).
 import json
 import os
 import ssl
+import threading
 import urllib.error
 import urllib.request
 from http import HTTPStatus
@@ -31,6 +32,81 @@ SSL_NO_VERIFY = ssl._create_unverified_context()
 
 # Cache Data Dragon items in memory on startup
 DD_VERSION, DD_ITEMS = load_ddragon_items("pt_BR")
+
+# In-memory live match tracker (tilt / chain deaths + auto-trigger on death)
+_TRACKER_LOCK = threading.Lock()
+_LIVE_TRACKER = {
+    "last_game_time": 0.0,
+    "was_dead": False,
+    "death_timestamps": [],
+    "auto_tip": "",
+    "auto_tip_time": None,
+    "auto_running": False,
+}
+
+
+def _run_auto_live_coach(summary: dict) -> None:
+    try:
+        tip = ask_ollama_live(summary)
+        with _TRACKER_LOCK:
+            _LIVE_TRACKER["auto_tip"] = tip
+            _LIVE_TRACKER["auto_tip_time"] = summary["gameTimeMin"]
+    except Exception as exc:
+        with _TRACKER_LOCK:
+            _LIVE_TRACKER["auto_tip"] = f"[Erro auto-coach]: {exc}"
+    finally:
+        with _TRACKER_LOCK:
+            _LIVE_TRACKER["auto_running"] = False
+
+
+def update_live_tracker(summary: dict) -> dict:
+    gt = summary["gameTimeMin"]
+    is_dead = summary["isDead"]
+    trigger_coach = False
+
+    with _TRACKER_LOCK:
+        # Reset if a new match or replay started
+        if gt + 0.5 < _LIVE_TRACKER["last_game_time"]:
+            _LIVE_TRACKER["death_timestamps"] = []
+            _LIVE_TRACKER["was_dead"] = False
+            _LIVE_TRACKER["auto_tip"] = ""
+            _LIVE_TRACKER["auto_tip_time"] = None
+
+        _LIVE_TRACKER["last_game_time"] = gt
+
+        # Detect death transition (False -> True)
+        if is_dead and not _LIVE_TRACKER["was_dead"]:
+            _LIVE_TRACKER["death_timestamps"].append(gt)
+            if not _LIVE_TRACKER["auto_running"]:
+                _LIVE_TRACKER["auto_running"] = True
+                trigger_coach = True
+
+        _LIVE_TRACKER["was_dead"] = is_dead
+
+        deaths = _LIVE_TRACKER["death_timestamps"]
+        chain_alert = len(deaths) >= 2 and (deaths[-1] - deaths[-2]) <= 4.0
+        alerts = []
+        if chain_alert:
+            alerts.append(
+                f"CABEÇA QUENTE: {len(deaths)} mortes (últimas duas em {deaths[-2]}m e {deaths[-1]}m). Respire, evite jungle sem visão!"
+            )
+        if summary["currentGold"] >= 1500 and not is_dead:
+            alerts.append(
+                f"OURO PARADO: {summary['currentGold']}g no bolso — procure um recall antes do próximo objetivo."
+            )
+
+        state = {
+            "alerts": alerts,
+            "deathTimestamps": list(deaths),
+            "autoTip": _LIVE_TRACKER["auto_tip"],
+            "autoTipTime": _LIVE_TRACKER["auto_tip_time"],
+            "autoRunning": _LIVE_TRACKER["auto_running"],
+        }
+
+    if trigger_coach:
+        threading.Thread(target=_run_auto_live_coach, args=(summary,), daemon=True).start()
+
+    return state
 
 
 def fetch_live_client_data() -> dict:
@@ -176,7 +252,9 @@ class CoachHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/live":
             try:
                 raw = fetch_live_client_data()
-                self._send_json({"online": True, "summary": summarize_live_state(raw)})
+                summary = summarize_live_state(raw)
+                tracker = update_live_tracker(summary)
+                self._send_json({"online": True, "summary": summary, "tracker": tracker})
             except Exception as exc:
                 self._send_json({"online": False, "reason": str(exc)})
             return
