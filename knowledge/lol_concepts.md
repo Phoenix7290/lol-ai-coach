@@ -15,7 +15,8 @@
      - **Hexdrinker (1300g):** Contra burst AP pesado (Syndra, Evelynn, Fizz, Hwei) entre 13m–22m.
      - **Chamado do Carrasco (800g):** Contra cura pesada cedo, segurando o upgrade para Lembrete Mortal para depois.
      - **Bandana de Mercúrio / QSS (1300g):** Apenas se houver CC inevitável (R do Malzahar, R do Warwick, R da Ashe).
-   - **Atenção na Timeline de Compras:** Itens marcados como `[Componente]` são peças intermediárias normais para fechar um `[Item Fechado]` — não critique a compra de uma Picareta ou Punhal Serrilhado se ela faz parte do item core que o jogador fechou minutos depois.
+   - **Trava Condicional AD vs AP (NUNCA force RM contra AD):** Só recomende `Manto Anula-Magia`, `Hexdrinker` ou `Mandíbula de Malmortius` se o dano mágico inimigo for relevante (`>= 35%` do dano ou ameaça principal AP). Se o time inimigo for majoritariamente físico (`>= 55%` AD, ex: Jax, Jarvan, Caitlyn, MF), recomende **Armadura** (`Botas Galvanizadas de Aço`, `Anjo Guardião`, `Dança da Morte`, `Presságio de Randuin`, `Coração Congelado`).
+   - **Atenção na Timeline de Compras (Core vs Situacional):** **Não** critique componentes básicos de *core build* (`Espada Longa`, `Picareta`, `Tiamat`, `Punhal Serrilhado`, `Espada G. p. C.`) que estão formando o item principal logo em seguida. Critique componentes **apenas** quando forem uma escolha situacional errada (ex: comprar `Colete Espinhoso` contra Vladimir AP) ou quando faltou um componente situacional barato (`Manto Anula-Magia 400g` / `Carrasco 800g`).
 
 3. **Leitura de Ameaças Reais vs Dano Inflado (CRÍTICO):**
    - **NÃO julgue a maior ameaça apenas pelo dano total no final do jogo!** Um ADC ou mago de poke pode acumular dano alto em lutas longas mesmo tendo perdido a lane em ouro (`-1000g` aos 15m).
