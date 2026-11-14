@@ -353,15 +353,25 @@ def build_match_dossier(
     return "\n".join(lines)
 
 
+def load_champion_guide(champion_name: str) -> str:
+    slug = re.sub(r"([a-z])([A-Z])", r"\1_\2", champion_name).lower()
+    guide_path = BASE_DIR / "knowledge" / "champions" / f"{slug}.md"
+    return guide_path.read_text(encoding="utf-8") if guide_path.exists() else ""
+
+
 def ask_ollama(dossier: str) -> str:
     concepts_path = BASE_DIR / "knowledge" / "lol_concepts.md"
     concepts = (
         concepts_path.read_text(encoding="utf-8") if concepts_path.exists() else ""
     )
+    m_champ = re.search(r"Jogador:\s*(\w+)", dossier)
+    champ_guide = load_champion_guide(m_champ.group(1)) if m_champ else ""
+    guide_block = f"\nGUIA DO CAMPEÃO:\n{champ_guide}\n" if champ_guide else ""
     prompt = f"""Você é um Coach Challenger de League of Legends focado em análise situacional profunda (não dê dicas genéricas de "farme mais" ou "compre ward").
 Siga ESTRITAMENTE as regras de domínio abaixo antes de responder:
 
 {concepts}
+{guide_block}
 
 REGRAS DE PRECISÃO:
 - Nunca diga que o jogador "não comprou" um item que já aparece na "Build Final do Jogador" ou na "Ordem de Compra"; se ele comprou, avalie se o TIMING (minuto) foi bom ou tardio.

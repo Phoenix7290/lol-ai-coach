@@ -6,7 +6,7 @@
   <title>LoL AI Coach — 2º Monitor</title>
   <style>
     :root {
-      --bg: #0b0f17; --card: #131a26; --border: #232f45;
+      --bg: #090d14; --card: #121824; --border: #222e42;
       --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
       --gold: #f59e0b; --danger: #ef4444; --ok: #22c55e;
     }
@@ -20,14 +20,22 @@
     button:disabled { opacity: 0.5; cursor: wait; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px; }
+    .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
     pre { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, monospace; font-size: 12.5px; line-height: 1.5; margin: 0; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .badge.on { background: rgba(34,197,94,.18); color: var(--ok); }
     .badge.off { background: rgba(239,68,68,.18); color: var(--danger); }
     .row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
     select, input { background: #0d131d; color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; }
-    .player { padding: 6px 0; border-bottom: 1px solid #1b2434; font-size: 13px; }
+    .player { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #1b2434; font-size: 13px; }
+    .player-info { display: flex; align-items: center; gap: 8px; min-width: 175px; }
+    .champ-ico { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); }
+    .items-row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .item-ico { width: 26px; height: 26px; border-radius: 4px; border: 1px solid #2e3c54; background: #0a0f18; }
+    .shop-opt { background: #0d131e; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .shop-opt-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .shop-tag { font-size: 12px; color: var(--muted); }
+    .gold-pill { color: var(--gold); font-weight: 700; font-size: 12px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -45,13 +53,19 @@
   <section id="tab-live">
     <div class="row">
       <span id="live-status" class="badge off">Aguardando jogo/replay na porta 2999...</span>
-      <button class="primary" id="btn-live-coach" onclick="askLiveCoach()">Analisar Build Agora (IA Local)</button>
+      <button class="primary" id="btn-live-coach" onclick="askLiveCoach()">Break Time Agora (IA Local)</button>
     </div>
     <div id="live-alerts" class="hidden" style="background:rgba(239,68,68,.15);border:1px solid var(--danger);color:#fecaca;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-weight:600;font-size:13.5px;"></div>
     <div class="grid">
-      <div class="card">
-        <h2>Recomendação Instantânea do Coach</h2>
-        <pre id="live-tip">Abra uma partida ou Replay (.rofl) no Windows e clique em "Analisar Build Agora".</pre>
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <h2>Na Loja Agora (Baseado no seu Ouro)</h2>
+          <div id="live-shop" style="color:var(--muted);font-size:13px;">Aguardando partida/ouro...</div>
+        </div>
+        <div class="card">
+          <h2>Break Time do Coach (Auto: Morte / Base)</h2>
+          <pre id="live-tip">Abra uma partida ou Replay (.rofl) no Windows. Ao morrer, voltar base ou clicar no botão acima, a recomendação aparece aqui.</pre>
+        </div>
       </div>
       <div class="card">
         <h2>Inimigos & Itens em Tempo Real</h2>
@@ -79,6 +93,10 @@
   </section>
 
   <script>
+    let PATCH = '16.22.1';
+    const itemIcon = (id, name) => id ? `<img class="item-ico" src="https://ddragon.leagueoflegends.com/cdn/${PATCH}/img/item/${id}.png" title="${name}" alt="${name}" />` : '';
+    const champIcon = (champ) => champ ? `<img class="champ-ico" src="https://ddragon.leagueoflegends.com/cdn/${PATCH}/img/champion/${champ}.png" title="${champ}" alt="${champ}" />` : '';
+
     function switchTab(t) {
       document.getElementById('tab-live').classList.toggle('hidden', t !== 'live');
       document.getElementById('tab-post').classList.toggle('hidden', t !== 'post');
@@ -89,7 +107,8 @@
     async function refreshMatches() {
       const res = await fetch('/api/matches');
       const data = await res.json();
-      document.getElementById('meta').textContent = `Patch ${data.patch} • Modelo ${data.model}`;
+      PATCH = data.patch || PATCH;
+      document.getElementById('meta').textContent = `Patch ${PATCH} • Modelo ${data.model}`;
       const sel = document.getElementById('match-select');
       sel.innerHTML = '';
       data.matches.forEach(m => {
@@ -136,12 +155,14 @@
       try {
         const res = await fetch('/api/live');
         const data = await res.json();
+        if (data.patch) PATCH = data.patch;
         const badge = document.getElementById('live-status');
         if (data.online) {
           const s = data.summary;
           const tr = data.tracker || {};
           badge.className = 'badge on';
           badge.textContent = `ONLINE • ${s.myChampion} • ${s.gameTimeMin}m • ${s.currentGold}g`;
+
           const alertsBox = document.getElementById('live-alerts');
           if (tr.alerts && tr.alerts.length) {
             alertsBox.classList.remove('hidden');
@@ -149,13 +170,38 @@
           } else {
             alertsBox.classList.add('hidden');
           }
+
+          const shopBox = document.getElementById('live-shop');
+          if (s.shopOptions && s.shopOptions.length) {
+            shopBox.innerHTML = s.shopOptions.map(o => `
+              <div class="shop-opt">
+                <div class="shop-opt-left">
+                  ${o.items.map(it => `${itemIcon(it.id, it.name)} <span style="font-size:12.5px">${it.name}</span>`).join(' + ')}
+                </div>
+                <div style="text-align:right">
+                  <div class="gold-pill">${o.totalCost}g</div>
+                  <div class="shop-tag">${o.tag}</div>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            shopBox.innerHTML = `<span class="shop-tag">Ouro atual: ${s.currentGold}g (junte 300g+ para opções de loja).</span>`;
+          }
+
           if (tr.autoTip && tr.autoTipTime !== window._lastAutoTipTime) {
             window._lastAutoTipTime = tr.autoTipTime;
-            document.getElementById('live-tip').textContent = `[Auto-Análise @ ${tr.autoTipTime}m]\n\n${tr.autoTip}`;
+            document.getElementById('live-tip').textContent = `[Break Time (${tr.autoTipReason || 'Auto'}) @ ${tr.autoTipTime}m]\n\n${tr.autoTip}`;
           }
-          document.getElementById('live-enemies').innerHTML = s.enemies.map(e =>
-            `<div class="player"><b>${e.champion}</b> (${e.kda} | ${e.cs} CS) — ${(e.items || []).join(', ') || 'Sem itens'}</div>`
-          ).join('');
+
+          document.getElementById('live-enemies').innerHTML = s.enemies.map(e => `
+            <div class="player">
+              <div class="player-info">
+                ${champIcon(e.champion)}
+                <div><b>${e.champion}</b><br/><span style="color:var(--muted);font-size:12px">${e.kda} • ${e.cs} CS</span></div>
+              </div>
+              <div class="items-row">${(e.items || []).map(it => itemIcon(it.id, it.name)).join('') || '<span style="color:var(--muted)">Sem itens</span>'}</div>
+            </div>
+          `).join('');
         } else {
           badge.className = 'badge off';
           badge.textContent = 'Offline (abra uma partida ou replay no Windows)';
@@ -172,7 +218,7 @@
         const data = await res.json();
         document.getElementById('live-tip').textContent = data.tip || data.error;
       } finally {
-        btn.disabled = false; btn.textContent = 'Analisar Build Agora (IA Local)';
+        btn.disabled = false; btn.textContent = 'Break Time Agora (IA Local)';
       }
     }
 

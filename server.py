@@ -21,6 +21,7 @@ from analyze_match import (
     OLLAMA_URL,
     ask_ollama,
     build_match_dossier,
+    load_champion_guide,
     load_ddragon_items,
     load_match_and_timeline,
 )
@@ -33,80 +34,110 @@ SSL_NO_VERIFY = ssl._create_unverified_context()
 # Cache Data Dragon items in memory on startup
 DD_VERSION, DD_ITEMS = load_ddragon_items("pt_BR")
 
-# In-memory live match tracker (tilt / chain deaths + auto-trigger on death)
+# Exact pt-BR shop catalog IDs for instant gold-based recommendations
+SHOP_CATALOG = {
+    "refil": (2031, "Poção com Refil", 150),
+    "botas": (1001, "Botas", 300),
+    "espada_longa": (1036, "Espada Longa", 350),
+    "manto_mr": (1033, "Manto Anula-Magia", 400),
+    "abatedora": (1083, "Abatedora", 450),
+    "capa_crit": (1018, "Capa da Agilidade", 600),
+    "carrasco": (3123, "Chamado do Carrasco", 800),
+    "picareta": (1037, "Picareta", 875),
+    "cetro": (1053, "Cetro Vampírico", 900),
+    "punhal": (3134, "Punhal Serrilhado", 1000),
+    "gpc": (1038, "Espada G. p. C.", 1300),
+    "hexdrinker": (3155, "Hexdrinker", 1300),
+}
+BOOTS_IDS = {1001, 3006, 3009, 3020, 3047, 3111, 3117, 3158}
+
+# In-memory live match tracker (tilt / chain deaths + Break Time auto-trigger)
 _TRACKER_LOCK = threading.Lock()
 _LIVE_TRACKER = {
     "last_game_time": 0.0,
+    "last_hp_ratio": 1.0,
+    "last_item_sig": (),
+    "last_fountain_trigger": -10.0,
     "was_dead": False,
     "death_timestamps": [],
     "auto_tip": "",
     "auto_tip_time": None,
+    "auto_tip_reason": "",
     "auto_running": False,
 }
 
 
-def _run_auto_live_coach(summary: dict) -> None:
-    try:
-        tip = ask_ollama_live(summary)
-        with _TRACKER_LOCK:
-            _LIVE_TRACKER["auto_tip"] = tip
-            _LIVE_TRACKER["auto_tip_time"] = summary["gameTimeMin"]
-    except Exception as exc:
-        with _TRACKER_LOCK:
-            _LIVE_TRACKER["auto_tip"] = f"[Erro auto-coach]: {exc}"
-    finally:
-        with _TRACKER_LOCK:
-            _LIVE_TRACKER["auto_running"] = False
+def compute_shop_options(gold: int, my_item_ids: set[int], game_time_min: float) -> list[dict]:
+    """Deterministic, 0ms shop options based on current gold in pocket."""
+    has_boots = bool(my_item_ids & BOOTS_IDS)
+    has_refill = 2031 in my_item_ids
+    opts: list[dict] = []
 
+    def bundle(keys: list[str], tag: str) -> dict:
+        items = []
+        total = 0
+        for k in keys:
+            iid, name, cost = SHOP_CATALOG[k]
+            items.append({"id": iid, "name": name, "cost": cost})
+            total += cost
+        return {"items": items, "totalCost": total, "tag": tag}
 
-def update_live_tracker(summary: dict) -> dict:
-    gt = summary["gameTimeMin"]
-    is_dead = summary["isDead"]
-    trigger_coach = False
+    if gold < 300:
+        if not has_refill and gold >= 150:
+            opts.append(bundle(["refil"], "Sustento barato na lane"))
+        return opts
 
-    with _TRACKER_LOCK:
-        # Reset if a new match or replay started
-        if gt + 0.5 < _LIVE_TRACKER["last_game_time"]:
-            _LIVE_TRACKER["death_timestamps"] = []
-            _LIVE_TRACKER["was_dead"] = False
-            _LIVE_TRACKER["auto_tip"] = ""
-            _LIVE_TRACKER["auto_tip_time"] = None
+    if gold >= 1300:
+        opts.append(bundle(["gpc"], "Maior AD bruto (Sedenta / Gume)"))
+        if not has_boots:
+            opts.append(bundle(["punhal", "botas"], "Letalidade + Mobilidade (Coletora / Húbris)"))
+        else:
+            opts.append(bundle(["punhal", "espada_longa"], "Letalidade + Dano (1350g)" if gold >= 1350 else "Letalidade"))
+        if game_time_min >= 10.0:
+            opts.append(bundle(["hexdrinker"], "Situacional contra burst AP"))
+        return opts
 
-        _LIVE_TRACKER["last_game_time"] = gt
+    if gold >= 1000:
+        if not has_boots and gold >= 1300:
+            opts.append(bundle(["punhal", "botas"], "Letalidade + Botas"))
+        else:
+            opts.append(bundle(["punhal"], "Melhor pico de Letalidade (Coletora / Húbris)"))
+        if gold >= 1150 and not has_refill:
+            opts.append(bundle(["punhal", "refil"], "Letalidade + Sustento"))
+        if not has_boots and gold >= 1175:
+            opts.append(bundle(["picareta", "botas"], "AD + Mobilidade"))
+        else:
+            opts.append(bundle(["cetro"], "Roubo de Vida (caminho Sedenta)"))
+        return opts
 
-        # Detect death transition (False -> True)
-        if is_dead and not _LIVE_TRACKER["was_dead"]:
-            _LIVE_TRACKER["death_timestamps"].append(gt)
-            if not _LIVE_TRACKER["auto_running"]:
-                _LIVE_TRACKER["auto_running"] = True
-                trigger_coach = True
+    if gold >= 875:
+        opts.append(bundle(["cetro"] if gold >= 900 else ["picareta"], "Sustento (Sedenta)" if gold >= 900 else "Dano base (Gume / Coletora)"))
+        opts.append(bundle(["espada_longa", "espada_longa"], "2x Espada Longa (700g) para fechar Punhal"))
+        if gold >= 800:
+            opts.append(bundle(["carrasco"], "Anti-Cura situacional (Soraka / Swain / Yuumi)"))
+        return opts
 
-        _LIVE_TRACKER["was_dead"] = is_dead
+    if gold >= 500:
+        if gold >= 700:
+            opts.append(bundle(["espada_longa", "espada_longa"], "Acelera Punhal Serrilhado / Húbris"))
+        if not has_refill:
+            opts.append(bundle(["espada_longa", "refil"], "Dano + Sustento na volta"))
+        if not has_boots and gold >= 650:
+            opts.append(bundle(["espada_longa", "botas"], "Dano + Mobilidade"))
+        if game_time_min < 12.0:
+            opts.append(bundle(["abatedora"], "Farm / Ouro extra se lane travada"))
+        return opts
 
-        deaths = _LIVE_TRACKER["death_timestamps"]
-        chain_alert = len(deaths) >= 2 and (deaths[-1] - deaths[-2]) <= 4.0
-        alerts = []
-        if chain_alert:
-            alerts.append(
-                f"CABEÇA QUENTE: {len(deaths)} mortes (últimas duas em {deaths[-2]}m e {deaths[-1]}m). Respire, evite jungle sem visão!"
-            )
-        if summary["currentGold"] >= 1500 and not is_dead:
-            alerts.append(
-                f"OURO PARADO: {summary['currentGold']}g no bolso — procure um recall antes do próximo objetivo."
-            )
-
-        state = {
-            "alerts": alerts,
-            "deathTimestamps": list(deaths),
-            "autoTip": _LIVE_TRACKER["auto_tip"],
-            "autoTipTime": _LIVE_TRACKER["auto_tip_time"],
-            "autoRunning": _LIVE_TRACKER["auto_running"],
-        }
-
-    if trigger_coach:
-        threading.Thread(target=_run_auto_live_coach, args=(summary,), daemon=True).start()
-
-    return state
+    # 300g - 499g
+    if gold >= 450 and game_time_min < 12.0:
+        opts.append(bundle(["abatedora"], "Farm / Ouro extra (450g)"))
+    if gold >= 400:
+        opts.append(bundle(["manto_mr"], "Situacional contra poke/double AP"))
+    if gold >= 350:
+        opts.append(bundle(["espada_longa"], "Padrão de AD (350g)"))
+    if not has_boots:
+        opts.append(bundle(["botas"], "Mobilidade para desviar de skillshots"))
+    return opts
 
 
 def fetch_live_client_data() -> dict:
@@ -120,18 +151,29 @@ def summarize_live_state(live: dict) -> dict:
     all_players = live.get("allPlayers", [])
     game_stats = live.get("gameData", {})
     my_name = active.get("summonerName", "")
+    stats = active.get("championStats", {})
+    cur_hp = float(stats.get("currentHealth", 0))
+    max_hp = max(1.0, float(stats.get("maxHealth", 1)))
 
     me = next((p for p in all_players if p.get("summonerName") == my_name), None)
     my_team = me.get("team") if me else "ORDER"
 
     allies = []
     enemies = []
+    my_item_ids: set[int] = set()
+    my_item_sig: list[int] = []
+
     for p in all_players:
+        raw_items = p.get("items", [])
         items = [
-            it.get("displayName", "")
-            for it in p.get("items", [])
-            if it.get("itemID", 0) not in (2003, 2031, 3340, 3363, 3364)
+            {"id": it.get("itemID", 0), "name": it.get("displayName", "")}
+            for it in raw_items
+            if it.get("itemID", 0) not in (2003, 3340, 3363, 3364)
         ]
+        if p is me:
+            my_item_ids = {it.get("itemID", 0) for it in raw_items}
+            my_item_sig = sorted(it.get("itemID", 0) for it in raw_items)
+
         entry = {
             "champion": p.get("championName"),
             "position": p.get("position") or "-",
@@ -146,12 +188,18 @@ def summarize_live_state(live: dict) -> dict:
         else:
             enemies.append(entry)
 
+    gt_min = round(game_stats.get("gameTime", 0) / 60.0, 1)
+    gold = int(active.get("currentGold", 0))
     return {
-        "gameTimeMin": round(game_stats.get("gameTime", 0) / 60.0, 1),
+        "gameTimeMin": gt_min,
         "gameMode": game_stats.get("gameMode", ""),
         "myChampion": me.get("championName") if me else "?",
-        "currentGold": int(active.get("currentGold", 0)),
+        "currentGold": gold,
+        "hpRatio": round(cur_hp / max_hp, 3),
         "isDead": me.get("isDead", False) if me else False,
+        "myItemIds": sorted(my_item_ids),
+        "myItemSig": tuple(my_item_sig),
+        "shopOptions": compute_shop_options(gold, my_item_ids, gt_min),
         "allies": allies,
         "enemies": enemies,
     }
@@ -160,19 +208,28 @@ def summarize_live_state(live: dict) -> dict:
 def ask_ollama_live(summary: dict) -> str:
     concepts_path = BASE_DIR / "knowledge" / "lol_concepts.md"
     concepts = concepts_path.read_text(encoding="utf-8") if concepts_path.exists() else ""
-    prompt = f"""Você é um Coach Challenger de LoL dando uma dica RÁPIDA em tempo real (para o jogador ler em 5 segundos no 2º monitor).
-Siga estas regras:
+    champ_guide = load_champion_guide(summary.get("myChampion", ""))
+    guide_block = f"\nGUIA DO CAMPEÃO ({summary.get('myChampion')}):\n{champ_guide}\n" if champ_guide else ""
+
+    shop_txt = json.dumps(summary.get("shopOptions", []), ensure_ascii=False)
+    enemies_txt = json.dumps(
+        [{k: v for k, v in e.items() if k != "isDead"} for e in summary["enemies"]],
+        ensure_ascii=False,
+    )
+
+    prompt = f"""Você é um Coach Challenger de LoL dando uma dica RÁPIDA de "Break Time" em português do Brasil (pt-BR), para o jogador ler em 5 segundos no 2º monitor.
+USE SEMPRE NOMES DE ITENS EM PORTUGUÊS (pt-BR).
 {concepts}
+{guide_block}
+Estado atual ({summary['gameTimeMin']} min):
+- Seu Campeão: {summary['myChampion']} | Ouro no bolso: {summary['currentGold']}g
+- Opções que cabem no bolso AGORA: {shop_txt}
+- Inimigos e Itens atuais: {enemies_txt}
 
-Estado atual da partida ({summary['gameTimeMin']} min):
-- Seu Campeão: {summary['myChampion']} | Ouro disponível na base: {summary['currentGold']}g
-- Aliados: {json.dumps(summary['allies'], ensure_ascii=False)}
-- Inimigos e Itens atuais: {json.dumps(summary['enemies'], ensure_ascii=False)}
-
-Responda em no máximo 4 linhas curtas:
-1) Maior ameaça inimiga AGORA (pelo KDA/itens).
-2) O que comprar com {summary['currentGold']}g (ou próximo item alvo + item defensivo situacional se precisar).
-3) Posicionamento/foco na próxima luta.
+Responda em no máximo 4 linhas curtas e diretas:
+1) Rota de Build ideal para esta comp (ex.: Crítico vs Letalidade) e Maior Ameaça inimiga AGORA.
+2) O QUE COMPRAR AGORA com {summary['currentGold']}g (escolha a melhor opção da lista acima ou próximo item alvo).
+3) Foco tático nos próximos 2 minutos.
 """
     model = os.environ.get("OLLAMA_LIVE_MODEL", "qwen3:8b")
     payload = json.dumps(
@@ -190,6 +247,102 @@ Responda em no máximo 4 linhas curtas:
     )
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.loads(resp.read().decode("utf-8")).get("response", "").strip()
+
+
+def _run_auto_live_coach(summary: dict, reason: str) -> None:
+    try:
+        tip = ask_ollama_live(summary)
+        with _TRACKER_LOCK:
+            _LIVE_TRACKER["auto_tip"] = tip
+            _LIVE_TRACKER["auto_tip_time"] = summary["gameTimeMin"]
+            _LIVE_TRACKER["auto_tip_reason"] = reason
+    except Exception as exc:
+        with _TRACKER_LOCK:
+            _LIVE_TRACKER["auto_tip"] = f"[Erro auto-coach]: {exc}"
+    finally:
+        with _TRACKER_LOCK:
+            _LIVE_TRACKER["auto_running"] = False
+
+
+def update_live_tracker(summary: dict) -> dict:
+    gt = summary["gameTimeMin"]
+    is_dead = summary["isDead"]
+    hp_ratio = summary.get("hpRatio", 1.0)
+    item_sig = summary.get("myItemSig", ())
+    gold = summary["currentGold"]
+    trigger_reason = ""
+
+    with _TRACKER_LOCK:
+        # Reset if a new match or replay started
+        if gt + 0.5 < _LIVE_TRACKER["last_game_time"]:
+            _LIVE_TRACKER["death_timestamps"] = []
+            _LIVE_TRACKER["was_dead"] = False
+            _LIVE_TRACKER["auto_tip"] = ""
+            _LIVE_TRACKER["auto_tip_time"] = None
+            _LIVE_TRACKER["auto_tip_reason"] = ""
+            _LIVE_TRACKER["last_fountain_trigger"] = -10.0
+            _LIVE_TRACKER["last_item_sig"] = item_sig
+
+        _LIVE_TRACKER["last_game_time"] = gt
+
+        # 1. Death transition (False -> True)
+        if is_dead and not _LIVE_TRACKER["was_dead"]:
+            _LIVE_TRACKER["death_timestamps"].append(gt)
+            trigger_reason = "Morte"
+
+        # 2. Fountain rapid heal (Recall landed in base)
+        elif (
+            not is_dead
+            and (hp_ratio - _LIVE_TRACKER["last_hp_ratio"]) >= 0.12
+            and gold >= 450
+            and (gt - _LIVE_TRACKER["last_fountain_trigger"]) >= 0.4
+        ):
+            _LIVE_TRACKER["last_fountain_trigger"] = gt
+            trigger_reason = "Base/Fonte"
+
+        # 3. Item bought in shop while still holding >= 350g
+        elif (
+            _LIVE_TRACKER["last_item_sig"]
+            and item_sig != _LIVE_TRACKER["last_item_sig"]
+            and gold >= 350
+        ):
+            trigger_reason = "Compra na Loja"
+
+        _LIVE_TRACKER["was_dead"] = is_dead
+        _LIVE_TRACKER["last_hp_ratio"] = hp_ratio
+        _LIVE_TRACKER["last_item_sig"] = item_sig
+
+        should_run = bool(trigger_reason) and not _LIVE_TRACKER["auto_running"]
+        if should_run:
+            _LIVE_TRACKER["auto_running"] = True
+
+        deaths = _LIVE_TRACKER["death_timestamps"]
+        chain_alert = len(deaths) >= 2 and (deaths[-1] - deaths[-2]) <= 4.0
+        alerts = []
+        if chain_alert:
+            alerts.append(
+                f"CABEÇA QUENTE: {len(deaths)} mortes (últimas duas em {deaths[-2]}m e {deaths[-1]}m). Respire, evite jungle sem visão!"
+            )
+        if gold >= 1500 and not is_dead:
+            alerts.append(
+                f"OURO PARADO: {gold}g no bolso — procure um recall antes do próximo objetivo."
+            )
+
+        state = {
+            "alerts": alerts,
+            "deathTimestamps": list(deaths),
+            "autoTip": _LIVE_TRACKER["auto_tip"],
+            "autoTipTime": _LIVE_TRACKER["auto_tip_time"],
+            "autoTipReason": _LIVE_TRACKER["auto_tip_reason"],
+            "autoRunning": _LIVE_TRACKER["auto_running"],
+        }
+
+    if should_run:
+        threading.Thread(
+            target=_run_auto_live_coach, args=(summary, trigger_reason), daemon=True
+        ).start()
+
+    return state
 
 
 class CoachHandler(BaseHTTPRequestHandler):
@@ -210,7 +363,7 @@ class CoachHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def log_message(self, format: str, *args) -> None:
-        pass  # Keep console clean
+        pass
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -220,15 +373,13 @@ class CoachHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/matches":
             reports = sorted(DATA_DIR.glob("*_match.json"), reverse=True)
-            items = []
-            for p in reports:
-                mid = p.name.replace("_match.json", "")
-                items.append(
-                    {
-                        "matchId": mid,
-                        "hasReport": (DATA_DIR / f"{mid}_report.md").exists(),
-                    }
-                )
+            items = [
+                {
+                    "matchId": p.name.replace("_match.json", ""),
+                    "hasReport": (DATA_DIR / f"{p.name.replace('_match.json', '')}_report.md").exists(),
+                }
+                for p in reports
+            ]
             self._send_json({"patch": DD_VERSION, "model": OLLAMA_MODEL, "matches": items})
             return
 
@@ -254,9 +405,13 @@ class CoachHandler(BaseHTTPRequestHandler):
                 raw = fetch_live_client_data()
                 summary = summarize_live_state(raw)
                 tracker = update_live_tracker(summary)
-                self._send_json({"online": True, "summary": summary, "tracker": tracker})
+                # Remove internal tuple before JSON serialization
+                summary.pop("myItemSig", None)
+                self._send_json(
+                    {"online": True, "patch": DD_VERSION, "summary": summary, "tracker": tracker}
+                )
             except Exception as exc:
-                self._send_json({"online": False, "reason": str(exc)})
+                self._send_json({"online": False, "patch": DD_VERSION, "reason": str(exc)})
             return
 
         self.send_error(HTTPStatus.NOT_FOUND)
@@ -271,6 +426,7 @@ class CoachHandler(BaseHTTPRequestHandler):
                 raw = fetch_live_client_data()
                 summary = summarize_live_state(raw)
                 tip = ask_ollama_live(summary)
+                summary.pop("myItemSig", None)
                 self._send_json({"tip": tip, "summary": summary})
             except Exception as exc:
                 self._send_json({"error": str(exc)}, 500)
