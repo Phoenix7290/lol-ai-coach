@@ -1,7 +1,25 @@
-# Match caches, generated reports, and secrets
+# Match caches, generated reports, and local datasets
 data/
-__pycache__/
-*.pyc
+data/*.json
+
+# Secrets and environment files (never commit RIOT_API_KEY)
+.env
+.env.secrets
+*.env
 .env*
+!services/sync/.env.example
 *.key
 *.pem
+
+# Python / pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local ML scratch artifacts (train in Colab, ship verified exports separately)
+*.onnx
+
+# Desktop frontend & Tauri build artifacts
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/

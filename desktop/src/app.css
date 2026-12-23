@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+
+/* ───────────────────────────────────────────────────────────────
+   HEXTECH TACTICAL — Obsidian / Brass / Hex-Cyan design tokens
+   Semantic rule: cyan = optimal/positive, gold = brand/neutral info,
+   amber = caution, crimson = threat/blunder. Never rely on hue alone:
+   every semantic state also ships an icon or label.
+   ─────────────────────────────────────────────────────────────── */
+@theme {
+  /* Surfaces (obsidian stack, low → high elevation) */
+  --color-obsidian-950: #040508;
+  --color-obsidian-900: #07090d;
+  --color-obsidian-850: #0b0e14;
+  --color-obsidian-800: #10141c;
+  --color-obsidian-700: #171c27;
+  --color-obsidian-600: #222938;
+  --color-obsidian-500: #313a4d;
+
+  /* Brushed brass / gold (frames, brand, headings) */
+  --color-brass-300: #f0d9a0;
+  --color-brass-400: #e2c27a;
+  --color-brass-500: #c8a35a;
+  --color-brass-600: #a07f3e;
+  --color-brass-700: #6f5729;
+  --color-brass-800: #3b2f18;
+
+  /* Hextech cyan / teal (optimal, positive, AI) */
+  --color-hex-200: #b8fbf4;
+  --color-hex-300: #7df3e8;
+  --color-hex-400: #34e4d8;
+  --color-hex-500: #12c3ba;
+  --color-hex-600: #0b8f8a;
+  --color-hex-900: #062a2b;
+
+  /* Threat signals */
+  --color-amber-sig: #ffb23e;
+  --color-amber-deep: #4a3010;
+  --color-crimson-sig: #ff4d5e;
+  --color-crimson-deep: #45121a;
+
+  /* Damage types (consistent everywhere) */
+  --color-dmg-ad: #ff8a3d;
+  --color-dmg-ap: #8f7bff;
+  --color-dmg-true: #f4f1ea;
+
+  /* Text */
+  --color-ink-100: #f3efe4;
+  --color-ink-300: #c9c3b4;
+  --color-ink-500: #8c8678;
+  --color-ink-700: #5a5549;
+
+  /* Type */
+  --font-display: 'Cinzel', 'Trajan Pro', 'Cormorant SC', ui-serif, Georgia, serif;
+  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+
+  --text-glance: 2.5rem;
+  --text-glance--line-height: 1;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+
+  --tracking-hex: 0.18em;
+
+  --shadow-brass: 0 0 0 1px rgb(200 163 90 / 0.28), 0 10px 30px -12px rgb(0 0 0 / 0.8);
+  --shadow-hex-glow: 0 0 18px -2px rgb(52 228 216 / 0.45);
+  --shadow-crimson-glow: 0 0 18px -2px rgb(255 77 94 / 0.5);
+
+  --animate-hex-pulse: hex-pulse 2.4s ease-in-out infinite;
+  --animate-caret: caret 1s steps(2) infinite;
+
+  @keyframes hex-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  @keyframes caret {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  body {
+    @apply bg-obsidian-900 text-ink-100 font-sans antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 50% -10%, rgb(200 163 90 / 0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgb(52 228 216 / 0.05), transparent 60%),
+      repeating-linear-gradient(60deg, rgb(255 255 255 / 0.012) 0 1px, transparent 1px 22px);
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: rgb(52 228 216 / 0.3);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-hex-400);
+    outline-offset: 2px;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-obsidian-600);
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Brass-framed obsidian plate with chamfered corners */
+  .hex-panel {
+    @apply relative bg-obsidian-850/90 shadow-brass;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%);
+  }
+  .hex-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-top: 1px solid rgb(226 194 122 / 0.45);
+    background: linear-gradient(90deg, transparent, rgb(226 194 122 / 0.5), transparent) top / 100% 1px no-repeat;
+  }
+  .hex-label {
+    @apply font-display text-micro uppercase text-brass-400;
+    letter-spacing: var(--tracking-hex);
+  }
+  .glance {
+    @apply font-mono text-glance font-semibold tracking-tight;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-micro font-semibold uppercase tracking-wider;
+  }
+}

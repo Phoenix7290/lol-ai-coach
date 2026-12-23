@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "project": "lol-coach",
+  "compliance": {
+    "riot_tos_vanguard": true,
+    "offline_tabular_only": true,
+    "zero_hidden_live_info": true,
+    "zero_riot_api_key": true,
+    "allowed_sources": [
+      "match_v5_timeline",
+      "live_client_data_api_2999",
+      "data_dragon",
+      "community_dragon"
+    ]
+  },
+  "champion_pool": {
+    "MissFortune": 0,
+    "Kaisa": 1,
+    "Jax": 2,
+    "Trundle": 3
+  },
+  "models": {
+    "winprob": {
+      "artifact": "winprob.onnx",
+      "task": "binary_classification",
+      "framework": "lightgbm",
+      "opset_version": 15,
+      "perspective": "ally_minus_enemy",
+      "input": {
+        "name": "features",
+        "dtype": "float32",
+        "shape": ["batch", 16]
+      },
+      "outputs": [
+        {
+          "name": "label",
+          "dtype": "int64",
+          "shape": ["batch"],
+          "description": "Predicted class (0=loss, 1=win)"
+        },
+        {
+          "name": "probabilities",
+          "dtype": "float32",
+          "shape": ["batch", 2],
+          "description": "Class probabilities [p_loss, p_win]; use index [:, 1] as win probability"
+        }
+      ],
+      "features": [
+        {"index": 0, "name": "game_minute", "dtype": "float32", "default": 0.0, "description": "Elapsed game time in minutes"},
+        {"index": 1, "name": "gold_diff", "dtype": "float32", "default": 0.0, "description": "Ally total gold minus enemy total gold"},
+        {"index": 2, "name": "xp_diff", "dtype": "float32", "default": 0.0, "description": "Ally total XP minus enemy total XP"},
+        {"index": 3, "name": "cs_diff", "dtype": "float32", "default": 0.0, "description": "Ally total CS (lane+jungle) minus enemy total CS"},
+        {"index": 4, "name": "kills_diff", "dtype": "float32", "default": 0.0, "description": "Ally cumulative kills minus enemy cumulative kills"},
+        {"index": 5, "name": "deaths_diff", "dtype": "float32", "default": 0.0, "description": "Ally cumulative deaths minus enemy cumulative deaths"},
+        {"index": 6, "name": "towers_diff", "dtype": "float32", "default": 0.0, "description": "Enemy towers destroyed minus ally towers destroyed"},
+        {"index": 7, "name": "inhibs_diff", "dtype": "float32", "default": 0.0, "description": "Enemy inhibitors destroyed minus ally inhibitors destroyed"},
+        {"index": 8, "name": "dragons_diff", "dtype": "float32", "default": 0.0, "description": "Ally dragons slain minus enemy dragons slain"},
+        {"index": 9, "name": "barons_diff", "dtype": "float32", "default": 0.0, "description": "Ally barons slain minus enemy barons slain"},
+        {"index": 10, "name": "heralds_diff", "dtype": "float32", "default": 0.0, "description": "Ally rift heralds slain minus enemy rift heralds slain"},
+        {"index": 11, "name": "voidgrubs_diff", "dtype": "float32", "default": 0.0, "description": "Ally voidgrubs (HORDE) slain minus enemy voidgrubs slain"},
+        {"index": 12, "name": "elder_diff", "dtype": "float32", "default": 0.0, "description": "Ally elder dragons slain minus enemy elder dragons slain"},
+        {"index": 13, "name": "dragon_soul", "dtype": "float32", "default": 0.0, "description": "1.0 if ally holds soul, -1.0 if enemy holds soul, 0.0 otherwise"},
+        {"index": 14, "name": "avg_level_diff", "dtype": "float32", "default": 0.0, "description": "Mean ally champion level minus mean enemy champion level"},
+        {"index": 15, "name": "alive_diff", "dtype": "float32", "default": 0.0, "description": "Currently alive allies minus alive enemies ([-5, 5]; 0.0 when unavailable)"}
+      ],
+      "blunder_thresholds": {
+        "inaccuracy_delta": -0.05,
+        "blunder_delta": -0.10,
+        "key_play_delta": 0.08
+      }
+    },
+    "build_ranker": {
+      "artifact": "build_ranker.onnx",
+      "task": "regression_ranking",
+      "framework": "lightgbm",
+      "opset_version": 15,
+      "input": {
+        "name": "features",
+        "dtype": "float32",
+        "shape": ["batch", 18]
+      },
+      "outputs": [
+        {
+          "name": "score",
+          "dtype": "float32",
+          "shape": ["batch", 1],
+          "description": "Predicted situational utility / win-rate uplift score for (state, candidate_item)"
+        }
+      ],
+      "features": [
+        {"index": 0, "name": "champion_id_norm", "dtype": "float32", "default": 0.0, "description": "champion_pool[name] / 3.0 in [0.0, 1.0]"},
+        {"index": 1, "name": "game_minute", "dtype": "float32", "default": 15.0, "description": "Elapsed game time in minutes"},
+        {"index": 2, "name": "gold_diff_ratio", "dtype": "float32", "default": 0.0, "description": "clamp(gold_diff / max(10000.0, game_minute * 1000.0), -1.0, 1.0)"},
+        {"index": 3, "name": "enemy_ad_share", "dtype": "float32", "default": 0.5, "description": "Enemy team physical damage share [0.0, 1.0]"},
+        {"index": 4, "name": "enemy_ap_share", "dtype": "float32", "default": 0.4, "description": "Enemy team magic damage share [0.0, 1.0]"},
+        {"index": 5, "name": "enemy_true_share", "dtype": "float32", "default": 0.1, "description": "Enemy team true damage share [0.0, 1.0]"},
+        {"index": 6, "name": "enemy_heavy_heal", "dtype": "float32", "default": 0.0, "description": "Fraction of enemies tagged heavy_heal [0.0, 1.0]"},
+        {"index": 7, "name": "enemy_heavy_shield", "dtype": "float32", "default": 0.0, "description": "Fraction of enemies tagged heavy_shield [0.0, 1.0]"},
+        {"index": 8, "name": "enemy_point_click_cc", "dtype": "float32", "default": 0.0, "description": "Fraction of enemies tagged point_click_cc_suppress [0.0, 1.0]"},
+        {"index": 9, "name": "enemy_hp_tank", "dtype": "float32", "default": 0.0, "description": "Fraction of enemies tagged hp_tank [0.0, 1.0]"},
+        {"index": 10, "name": "enemy_anti_aa", "dtype": "float32", "default": 0.0, "description": "Fraction of enemies tagged anti_autoattack [0.0, 1.0]"},
+        {"index": 11, "name": "enemy_global_dive", "dtype": "float32", "default": 0.0, "description": "Fraction of enemies tagged global_dive [0.0, 1.0]"},
+        {"index": 12, "name": "ally_ahead_flag", "dtype": "float32", "default": 0.0, "description": "1.0 if gold_diff >= 1500.0 else 0.0"},
+        {"index": 13, "name": "player_deaths_norm", "dtype": "float32", "default": 0.0, "description": "min(player_deaths / 10.0, 1.0)"},
+        {"index": 14, "name": "current_item_slot_idx", "dtype": "float32", "default": 0.2, "description": "Completed items count / 5.0 in [0.0, 1.0]"},
+        {"index": 15, "name": "candidate_item_id_hash", "dtype": "float32", "default": 0.0, "description": "(item_id % 10000) / 10000.0"},
+        {"index": 16, "name": "candidate_cost_norm", "dtype": "float32", "default": 0.75, "description": "candidate_gold_cost / 4000.0"},
+        {"index": 17, "name": "candidate_tag_match_score", "dtype": "float32", "default": 0.5, "description": "Counter-tag synergy score in [0.0, 1.0]"}
+      ]
+    }
+  }
+}

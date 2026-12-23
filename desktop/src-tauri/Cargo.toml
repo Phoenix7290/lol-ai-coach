@@ -1,0 +1,28 @@
+[package]
+name = "lol-coach"
+version = "2.0.0"
+description = "Vanguard-safe LoL AI Coach Desktop Companion (Tauri v2)"
+authors = ["ryanslx"]
+edition = "2021"
+
+[lib]
+name = "lol_coach_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+futures-util = "0.3"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+
+[features]
+default = []
+# Enable when native ONNX Runtime libraries are provisioned locally
+onnx-runtime = []

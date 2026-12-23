@@ -11,6 +11,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from engine.dossier import build_dossier_v2_data, render_dossier_v2
+from engine.timeline_analyzer import classify_map_zone as _classify_map_zone
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -93,264 +96,22 @@ def load_match_and_timeline(match_id: str, riot_key: str | None) -> tuple[dict, 
 
 def classify_map_zone(x: int, y: int) -> str:
     """Rough Summoner's Rift coordinate classifier (0..15000)."""
-    if x < 4000 and y < 4000:
-        return "Base Aliada/Blue"
-    if x > 11000 and y > 11000:
-        return "Base Vermelha/Red"
-    if abs(x - y) < 2200:
-        if 5500 <= x <= 9500:
-            return "Mid Lane"
-        if x < 5500:
-            return "Mid (Lado Blue)"
-        return "Mid (Lado Red)"
-    if x < 4500 and y > 6000:
-        return "Top Lane / Rio Top"
-    if y < 4500 and x > 6000:
-        return "Bot Lane / Rio Bot"
-    if x + y < 14500:
-        return "Jungle Lado Blue"
-    return "Jungle Lado Red"
+    return _classify_map_zone(x, y)
+
+
+def build_match_dossier_v2(
+    match: dict, timeline: dict, puuid: str, items_map: dict[int, dict]
+) -> dict:
+    """Return structured Post-Game Dossier v2 dict."""
+    return build_dossier_v2_data(match, timeline, puuid, items_map)
 
 
 def build_match_dossier(
     match: dict, timeline: dict, puuid: str, items_map: dict[int, dict]
 ) -> str:
-    info = match["info"]
-    participants = info["participants"]
-    by_pid = {p["participantId"]: p for p in participants}
-
-    me = next(p for p in participants if p["puuid"] == puuid)
-    my_pid = me["participantId"]
-    my_team = me["teamId"]
-    dur_min = info["gameDuration"] / 60.0
-
-    allies = [p for p in participants if p["teamId"] == my_team]
-    enemies = [p for p in participants if p["teamId"] != my_team]
-
-    # Opponent in same position
-    opp = next(
-        (e for e in enemies if e["teamPosition"] == me["teamPosition"] and me["teamPosition"]),
-        None,
-    )
-
-    # Enemy damage breakdown
-    en_phys = sum(e["physicalDamageDealtToChampions"] for e in enemies)
-    en_magic = sum(e["magicDamageDealtToChampions"] for e in enemies)
-    en_true = sum(e["trueDamageDealtToChampions"] for e in enemies)
-    en_total = max(1, en_phys + en_magic + en_true)
-
-    # My damage taken breakdown
-    taken_phys = me["physicalDamageTaken"]
-    taken_magic = me["magicDamageTaken"]
-    taken_true = me["trueDamageTaken"]
-    taken_total = max(1, taken_phys + taken_magic + taken_true)
-
-    def item_name(iid: int) -> str:
-        return items_map.get(iid, {}).get("name", f"Item {iid}" if iid else "")
-
-    def fmt_items(p: dict) -> str:
-        names = [item_name(p[f"item{i}"]) for i in range(6) if p[f"item{i}"]]
-        return ", ".join(n for n in names if n) or "Nenhum"
-
-    # Exact team objectives from Match-V5
-    teams_by_id = {t["teamId"]: t["objectives"] for t in info.get("teams", [])}
-    my_obj = teams_by_id.get(my_team, {})
-    en_team = 200 if my_team == 100 else 100
-    en_obj = teams_by_id.get(en_team, {})
-
-    def fmt_obj(o: dict) -> str:
-        return (
-            f"Torres:{o.get('tower', {}).get('kills', 0)} | "
-            f"Dragões:{o.get('dragon', {}).get('kills', 0)} | "
-            f"Barões:{o.get('baron', {}).get('kills', 0)} | "
-            f"Vastilarvas:{o.get('horde', {}).get('kills', 0)} | "
-            f"Inibidores:{o.get('inhibitor', {}).get('kills', 0)}"
-        )
-
-    # Parse timeline events
-    frames = timeline["info"]["frames"]
-    purchases: list[str] = []
-    deaths: list[dict] = []
-    objectives: list[dict] = []
-
-    # Track enemy participation in player's deaths
-    killed_me: dict[int, int] = {}
-    assisted_me: dict[int, int] = {}
-
-    for frame in frames:
-        for ev in frame.get("events", []):
-            etype = ev.get("type")
-            ts_ms = ev.get("timestamp", 0)
-            ts_min = ts_ms / 60000.0
-
-            if etype == "ITEM_PURCHASED" and ev.get("participantId") == my_pid:
-                iid = ev.get("itemId", 0)
-                meta = items_map.get(iid, {})
-                iname = meta.get("name", f"Item {iid}")
-                # Skip consumables/trinkets for clarity if desired, keep wards/boots/components
-                if iid not in (2003, 2031, 2055, 3340, 3363, 3364):
-                    tag = "Fechado" if meta.get("is_completed") else "Comp"
-                    g = meta.get("gold", 0)
-                    g_txt = f" {g}g" if g else ""
-                    purchases.append(f"{ts_min:.1f}m: {iname} [{tag}{g_txt}]")
-
-            elif etype == "CHAMPION_KILL" and ev.get("victimId") == my_pid:
-                killer_id = ev.get("killerId", 0)
-                if killer_id in by_pid:
-                    killed_me[killer_id] = killed_me.get(killer_id, 0) + 1
-                killer = by_pid.get(killer_id, {}).get("championName", "Execução/Torre")
-                assists = []
-                for aid in ev.get("assistingParticipantIds", []):
-                    if aid in by_pid:
-                        assisted_me[aid] = assisted_me.get(aid, 0) + 1
-                        assists.append(by_pid[aid]["championName"])
-                pos = ev.get("position", {})
-                zone = classify_map_zone(pos.get("x", 0), pos.get("y", 0))
-                deaths.append(
-                    {
-                        "ts_ms": ts_ms,
-                        "min": round(ts_min, 1),
-                        "killer": killer,
-                        "assists": assists,
-                        "zone": zone,
-                    }
-                )
-
-            elif etype in ("ELITE_MONSTER_KILL", "BUILDING_KILL"):
-                objectives.append(
-                    {
-                        "ts_ms": ts_ms,
-                        "min": round(ts_min, 1),
-                        "type": etype,
-                        "sub": ev.get("monsterType") or ev.get("buildingType") or "",
-                        "team": ev.get("killerTeamId") or ev.get("teamId"),
-                    }
-                )
-
-    # Correlate deaths with enemy objectives taken within 75s after death + chain deaths
-    death_lines = []
-    for idx, d in enumerate(deaths):
-        near_objs = [
-            f"{o['sub']}@{o['min']}m"
-            for o in objectives
-            if 0 <= (o["ts_ms"] - d["ts_ms"]) <= 75000
-        ]
-        chain = ""
-        if idx > 0 and (d["ts_ms"] - deaths[idx - 1]["ts_ms"]) <= 240000:
-            chain = " [CRISE: morte em cadeia <4m]"
-        assist_txt = f" (+{','.join(d['assists'])})" if d["assists"] else " (solo)"
-        obj_txt = f" -> Objetivos logo após: {', '.join(near_objs)}" if near_objs else ""
-        death_lines.append(
-            f"- {d['min']}m em [{d['zone']}] morto por {d['killer']}{assist_txt}{chain}{obj_txt}"
-        )
-
-    # Gold/CS checkpoints at 10m, 15m, 20m, 30m
-    checkpoints = []
-    for target_m in (10, 15, 20, 30):
-        if target_m < len(frames):
-            pf = frames[target_m]["participantFrames"][str(my_pid)]
-            my_g = pf["totalGold"]
-            my_cs = pf["minionsKilled"] + pf["jungleMinionsKilled"]
-            if opp:
-                opf = frames[target_m]["participantFrames"][str(opp["participantId"])]
-                opp_g = opf["totalGold"]
-                opp_cs = opf["minionsKilled"] + opf["jungleMinionsKilled"]
-                diff_g = my_g - opp_g
-                state = "NA FRENTE" if diff_g >= 300 else ("ATRÁS" if diff_g <= -300 else "EMPATE")
-                checkpoints.append(
-                    f"{target_m}m: {my_g}g ({state} {diff_g:+d}g vs {opp['championName']}), {my_cs} CS ({my_cs - opp_cs:+d})"
-                )
-            else:
-                checkpoints.append(f"{target_m}m: {my_g}g, {my_cs} CS")
-
-    lines = [
-        f"=== DOSSIÊ DA PARTIDA {match['metadata']['matchId']} ===",
-        f"Duração: {dur_min:.1f} min | Resultado: {'VITÓRIA' if me['win'] else 'DERROTA'} | Patch: {info['gameVersion']}",
-        f"Jogador: {me['championName']} ({me['teamPosition']}) | KDA: {me['kills']}/{me['deaths']}/{me['assists']} | CS: {me['totalMinionsKilled'] + me['neutralMinionsKilled']} ({(me['totalMinionsKilled'] + me['neutralMinionsKilled'])/dur_min:.1f}/min)",
-        f"Dano Causado a Campeões: {me['totalDamageDealtToChampions']:,} | Ouro: {me['goldEarned']:,}",
-        f"Build Final do Jogador: {fmt_items(me)}",
-        "",
-        "--- OBJETIVOS EXATOS DA PARTIDA ---",
-        f"Aliado: {fmt_obj(my_obj)}",
-        f"Inimigo: {fmt_obj(en_obj)}",
-        "",
-        "--- PERFIL DE DANO DO TIME INIMIGO ---",
-        f"Dano Total Inimigo: {100*en_phys/en_total:.0f}% Físico | {100*en_magic/en_total:.0f}% Mágico | {100*en_true/en_total:.0f}% Verdadeiro",
-        f"Dano Recebido pelo Jogador: {100*taken_phys/taken_total:.0f}% Físico | {100*taken_magic/taken_total:.0f}% Mágico | {100*taken_true/taken_total:.0f}% Verdadeiro",
-        "",
-        "--- TIME ALIADO ---",
-    ]
-    for p in allies:
-        lines.append(
-            f"- {p['championName']} ({p['teamPosition']}): {p['kills']}/{p['deaths']}/{p['assists']} | Dano: {p['totalDamageDealtToChampions']:,} | Itens: {fmt_items(p)}"
-        )
-
-    # Compute 15m gold diff vs direct lane opponent for each enemy
-    ally_by_pos = {a["teamPosition"]: a for a in allies if a.get("teamPosition")}
-    f15 = frames[15]["participantFrames"] if len(frames) > 15 else {}
-
-    def enemy_gold_diff_15(e: dict) -> int:
-        if not f15:
-            return 0
-        counterpart = ally_by_pos.get(e.get("teamPosition", ""))
-        if not counterpart:
-            return 0
-        eg = f15.get(str(e["participantId"]), {}).get("totalGold", 0)
-        ag = f15.get(str(counterpart["participantId"]), {}).get("totalGold", 0)
-        return eg - ag
-
-    def threat_score(e: dict) -> float:
-        pid = e["participantId"]
-        km = killed_me.get(pid, 0)
-        am = assisted_me.get(pid, 0)
-        gd15 = enemy_gold_diff_15(e)
-        dmg = e["totalDamageDealtToChampions"]
-        return km * 3.5 + am * 1.5 + max(-2.0, gd15 / 600.0) + (dmg / 15000.0)
-
-    lines.append("")
-    lines.append("--- TIME INIMIGO (ORDENADO POR AMEAÇA REAL AO JOGADOR) ---")
-    enemies_sorted = sorted(enemies, key=threat_score, reverse=True)
-    for rank, p in enumerate(enemies_sorted, start=1):
-        pid = p["participantId"]
-        part_count = killed_me.get(pid, 0) + assisted_me.get(pid, 0)
-        gd15 = enemy_gold_diff_15(p)
-        if not f15:
-            gd_txt = "N/A"
-        elif gd15 >= 300:
-            gd_txt = f"GANHOU LANE (+{gd15}g@15m)"
-        elif gd15 <= -300:
-            gd_txt = f"PERDEU LANE ({gd15}g@15m)"
-        else:
-            gd_txt = f"EMPATE ({gd15:+d}g@15m)"
-        tag = f" [AMEAÇA REAL #{rank}]" if rank <= 2 else ""
-        lines.append(
-            f"- {p['championName']} ({p['teamPosition']}){tag}: {p['kills']}/{p['deaths']}/{p['assists']} | Matou/Assistiu você: {part_count}x | Ouro vs oponente: {gd_txt} | Dano: {p['totalDamageDealtToChampions']:,} (Fís:{p['physicalDamageDealtToChampions']:,} / Mág:{p['magicDamageDealtToChampions']:,}) | Tanqueou:{p['totalDamageTaken']:,} | Itens: {fmt_items(p)}"
-        )
-
-    lines.append("")
-    lines.append("--- PROGRESSÃO (GOLD/CS) ---")
-    lines.append(" | ".join(checkpoints) if checkpoints else "N/A")
-
-    lines.append("")
-    lines.append("--- ORDEM DE COMPRA DE ITENS DO JOGADOR ---")
-    lines.append(" -> ".join(purchases[:25]))
-
-    lines.append("")
-    lines.append(f"--- TODAS AS MORTES DO JOGADOR ({len(deaths)}) ---")
-    lines.extend(death_lines if death_lines else ["Nenhuma morte."])
-
-    # Inject exact Data Dragon stats for player's items + key situational AD/defensive items
-    key_item_ids = {
-        me[f"item{i}"] for i in range(6) if me[f"item{i}"]
-    } | {3155, 3156, 3033, 3036, 3026, 3139, 6676, 6697, 3031, 3072}
-    lines.append("")
-    lines.append("--- FICHA TÉCNICA DE ITENS (DATA DRAGON DO PATCH) ---")
-    for iid in sorted(key_item_ids):
-        meta = items_map.get(iid)
-        if meta:
-            lines.append(f"- {meta['name']} ({meta['gold']}g): {meta['summary']}")
-
-    return "\n".join(lines)
+    """Build Post-Game Dossier v2 formatted text (backward-compatible signature)."""
+    data = build_dossier_v2_data(match, timeline, puuid, items_map)
+    return render_dossier_v2(data, items_map)
 
 
 def load_champion_guide(champion_name: str) -> str:

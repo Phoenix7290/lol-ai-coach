@@ -1,0 +1,24 @@
+services:
+  lol-coach-sync:
+    build: .
+    container_name: lol-coach-sync
+    user: "1000:1000"
+    restart: unless-stopped
+    ports:
+      - "${SYNC_PORT:-8787}:8787"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DB_PATH=/app/data/lol_coach.db
+      - RIOT_REGION=${RIOT_REGION:-americas}
+      - RIOT_PLATFORM=${RIOT_PLATFORM:-br1}
+      - AUTO_SYNC_ON_STARTUP=${AUTO_SYNC_ON_STARTUP:-true}
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
