@@ -112,3 +112,70 @@ def test_builds_endpoint_with_enemy_counters(tmp_path: Path) -> None:
         counter_champs = {c["champion"] for c in body["enemy_counters"]}
         assert "Aatrox" in counter_champs
         assert "Malzahar" in counter_champs
+
+
+def test_riot_proxy_endpoints_disabled_without_key(tmp_path: Path) -> None:
+    with _make_client(tmp_path, riot_key="") as client:
+        r1 = client.get("/api/v1/riot/player-matches", params={"game_name": "Test", "tag_line": "BR1"})
+        assert r1.status_code == 503
+        r2 = client.get("/api/v1/riot/match/BR1_123456")
+        assert r2.status_code == 503
+
+
+def test_riot_match_rejects_invalid_match_id(tmp_path: Path) -> None:
+    with _make_client(tmp_path, riot_key="RGAPI-DUMMY-TEST") as client:
+        for bad in ["BR1_bad;id", "invalid-format", "br1_123456"]:
+            resp = client.get(f"/api/v1/riot/match/{bad}")
+            assert resp.status_code == 400
+
+
+def test_riot_proxy_happy_path_and_sanitized_errors(tmp_path: Path, monkeypatch) -> None:
+    import httpx
+
+    dummy_key = "RGAPI-FAKE-KEY-SHOULD-NOT-LEAK"
+    with _make_client(tmp_path, riot_key=dummy_key) as client:
+        monkeypatch.setattr(
+            client.app.state.collector,
+            "fetch_player_matches",
+            lambda game_name, tag_line, count=5, queue=None: {
+                "riot_id": f"{game_name}#{tag_line}",
+                "puuid": "mock-puuid",
+                "match_ids": ["BR1_1111111"],
+            },
+        )
+        monkeypatch.setattr(
+            client.app.state.collector,
+            "fetch_match_bundle",
+            lambda match_id: {
+                "match_id": match_id,
+                "match": {"info": {"gameDuration": 1800}},
+                "timeline": {"info": {"frames": []}},
+            },
+        )
+        ok_pm = client.get("/api/v1/riot/player-matches", params={"game_name": "Phoenix", "tag_line": "00000"})
+        assert ok_pm.status_code == 200
+        assert ok_pm.json()["match_ids"] == ["BR1_1111111"]
+
+        ok_m = client.get("/api/v1/riot/match/BR1_1111111")
+        assert ok_m.status_code == 200
+        assert ok_m.json()["match_id"] == "BR1_1111111"
+
+        def _boom_runtime(*_args, **_kwargs):
+            raise RuntimeError(f"secret {dummy_key}")
+
+        monkeypatch.setattr(client.app.state.collector, "fetch_player_matches", _boom_runtime)
+        err_pm = client.get("/api/v1/riot/player-matches", params={"game_name": "Phoenix", "tag_line": "00000"})
+        assert err_pm.status_code == 502
+        assert dummy_key not in err_pm.text
+
+        req = httpx.Request("GET", "https://americas.api.riotgames.com/lol/match/v5/matches/BR1_1")
+        res = httpx.Response(404, request=req)
+
+        def _boom_http(*_args, **_kwargs):
+            raise httpx.HTTPStatusError(f"boom {dummy_key}", request=req, response=res)
+
+        monkeypatch.setattr(client.app.state.collector, "fetch_match_bundle", _boom_http)
+        err_m = client.get("/api/v1/riot/match/BR1_1")
+        assert err_m.status_code == 502
+        assert "404" in err_m.json()["detail"]
+        assert dummy_key not in err_m.text

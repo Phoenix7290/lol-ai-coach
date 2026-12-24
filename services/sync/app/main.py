@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import logging
+import re
 from contextlib import asynccontextmanager
 from typing import Any
 
+import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -100,7 +102,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             return sync_patch_data(db, ttl_hours=cfg.patch_cache_ttl_hours, force=force)
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=f"Patch sync failed: {exc}") from exc
+            logger.warning("Patch sync failed: %s", type(exc).__name__)
+            raise HTTPException(status_code=502, detail="Patch sync failed.") from exc
 
     @app.get("/api/v1/threats")
     def list_threats(
@@ -139,6 +142,48 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def create_match(payload: MatchIngestPayload) -> dict[str, Any]:
         record = db.upsert_match(payload.model_dump())
         return {"status": "stored", "match": record}
+
+    @app.get("/api/v1/riot/player-matches")
+    def get_riot_player_matches(
+        game_name: str = Query(..., min_length=1, max_length=64),
+        tag_line: str = Query(..., min_length=1, max_length=16),
+        count: int = Query(default=5, ge=1, le=20),
+        queue: int | None = Query(default=None),
+    ) -> dict[str, Any]:
+        if not collector.enabled:
+            raise HTTPException(status_code=503, detail="RIOT_API_KEY is not configured on sync backend.")
+        try:
+            return collector.fetch_player_matches(
+                game_name=game_name,
+                tag_line=tag_line,
+                count=count,
+                queue=queue,
+            )
+        except httpx.HTTPStatusError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Riot API returned HTTP {exc.response.status_code}",
+            ) from exc
+        except Exception as exc:
+            logger.warning("Riot player-matches proxy error: %s", type(exc).__name__)
+            raise HTTPException(status_code=502, detail="Riot API proxy request failed.") from exc
+
+    @app.get("/api/v1/riot/match/{match_id}")
+    def get_riot_match_bundle(match_id: str) -> dict[str, Any]:
+        if not re.fullmatch(r"[A-Z0-9]+_[0-9]+", match_id):
+            raise HTTPException(status_code=400, detail="Invalid match_id format.")
+        if not collector.enabled:
+            raise HTTPException(status_code=503, detail="RIOT_API_KEY is not configured on sync backend.")
+        try:
+            return collector.fetch_match_bundle(match_id)
+        except httpx.HTTPStatusError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Riot API returned HTTP {exc.response.status_code}",
+            ) from exc
+        except Exception as exc:
+            logger.warning("Riot match proxy error: %s", type(exc).__name__)
+            raise HTTPException(status_code=502, detail="Riot API proxy request failed.") from exc
 
     @app.get("/api/v1/builds/{champion}")
     def get_builds(

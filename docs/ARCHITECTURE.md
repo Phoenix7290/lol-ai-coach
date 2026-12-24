@@ -83,7 +83,7 @@ sequenceDiagram
 
 | Area | Path | Responsibility |
 | :--- | :--- | :--- |
-| **Sync Proxy** | `services/sync/app/main.py` | FastAPI endpoints (`/health`, `/api/v1/meta/patch`, `/api/v1/meta/sync`, `/api/v1/threats`, `/api/v1/threats/{champion}`, `/api/v1/matches`, `/api/v1/builds/{champion}`) |
+| **Sync Proxy** | `services/sync/app/main.py` | FastAPI endpoints (`/health`, `/api/v1/meta/patch`, `/api/v1/meta/sync`, `/api/v1/threats`, `/api/v1/threats/{champion}`, `/api/v1/matches`, `/api/v1/builds/{champion}`, `/api/v1/riot/player-matches`, `/api/v1/riot/match/{match_id}`) |
 | | `services/sync/app/config.py`, `db.py` | Env config and SQLite persistence (`/app/data/lol_coach.db`) |
 | | `services/sync/app/match_collector.py` | Match-V5 collection using isolated `RIOT_API_KEY` |
 | | `services/sync/app/patch_watcher.py` | Data Dragon / CommunityDragon patch sync (`pt_BR` items & champs) |

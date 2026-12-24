@@ -13,6 +13,7 @@ import threading
 import time
 from collections import deque
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -179,6 +180,74 @@ class MatchCollector:
                 "status": "ok",
                 "ingested": ingested,
                 "prioritized": prioritized,
+            }
+        finally:
+            if owns_client:
+                client.close()
+
+    def fetch_player_matches(
+        self,
+        game_name: str,
+        tag_line: str,
+        count: int = 5,
+        queue: int | None = None,
+        http_client: httpx.Client | None = None,
+    ) -> dict[str, Any]:
+        """Resolve Riot ID -> PUUID and return recent Match-V5 match IDs."""
+        if not self.enabled:
+            raise RuntimeError("RIOT_API_KEY is not configured; collector disabled.")
+
+        owns_client = http_client is None
+        client = http_client or httpx.Client()
+        region = self.settings.riot_region
+        clamped_count = max(1, min(count, 20))
+        try:
+            acct_url = (
+                f"https://{region}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/"
+                f"{quote(game_name, safe='')}/{quote(tag_line, safe='')}"
+            )
+            account = self._get(client, acct_url)
+            if not isinstance(account, dict) or not account.get("puuid"):
+                raise RuntimeError("Account lookup returned no puuid.")
+            puuid = str(account["puuid"])
+
+            ids_url = (
+                f"https://{region}.api.riotgames.com/lol/match/v5/matches/by-puuid/"
+                f"{puuid}/ids?start=0&count={clamped_count}"
+            )
+            if queue is not None:
+                ids_url += f"&queue={queue}"
+            match_ids = self._get(client, ids_url)
+            return {
+                "riot_id": f"{game_name}#{tag_line}",
+                "puuid": puuid,
+                "match_ids": [str(m) for m in (match_ids if isinstance(match_ids, list) else [])],
+            }
+        finally:
+            if owns_client:
+                client.close()
+
+    def fetch_match_bundle(
+        self,
+        match_id: str,
+        http_client: httpx.Client | None = None,
+    ) -> dict[str, Any]:
+        """Fetch raw Match-V5 match JSON and timeline JSON for a match ID."""
+        if not self.enabled:
+            raise RuntimeError("RIOT_API_KEY is not configured; collector disabled.")
+
+        owns_client = http_client is None
+        client = http_client or httpx.Client()
+        region = self.settings.riot_region
+        try:
+            match_url = f"https://{region}.api.riotgames.com/lol/match/v5/matches/{match_id}"
+            timeline_url = f"{match_url}/timeline"
+            match_data = self._get(client, match_url)
+            timeline_data = self._get(client, timeline_url)
+            return {
+                "match_id": match_id,
+                "match": match_data,
+                "timeline": timeline_data,
             }
         finally:
             if owns_client:
