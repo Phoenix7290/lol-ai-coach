@@ -62,7 +62,14 @@ def _fetch_high_elo_puuids(
     return puuids
 
 
-def collect_dataset(target: int, out_dir: Path, matches_per_player: int = 5) -> int:
+def collect_dataset(
+    target: int,
+    out_dir: Path,
+    matches_per_player: int = 10,
+    max_players: int = 0,
+) -> int:
+    if max_players <= 0:
+        max_players = max(120, target // 2)
     cfg = load_settings()
     if not cfg.riot_api_enabled:
         print("[collector] ERROR: RIOT_API_KEY is not configured.", flush=True)
@@ -92,7 +99,7 @@ def collect_dataset(target: int, out_dir: Path, matches_per_player: int = 5) -> 
 
     try:
         with httpx.Client() as client:
-            puuids = _fetch_high_elo_puuids(collector, client, platform=platform, max_players=80)
+            puuids = _fetch_high_elo_puuids(collector, client, platform=platform, max_players=max_players)
             print(f"[collector] Resolved {len(puuids)} High-Elo players", flush=True)
 
             # Gather match IDs until we have enough buffer (1.4x target to absorb remakes/dupes)
@@ -162,9 +169,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Collect High-Elo Match-V5 + Timeline dataset.")
     parser.add_argument("--target", type=int, default=120)
     parser.add_argument("--out", type=Path, default=Path("/app/data/dataset"))
-    parser.add_argument("--matches-per-player", type=int, default=5)
+    parser.add_argument("--matches-per-player", type=int, default=10)
+    parser.add_argument("--max-players", type=int, default=0)
     args = parser.parse_args()
-    return collect_dataset(target=args.target, out_dir=args.out, matches_per_player=args.matches_per_player)
+    return collect_dataset(
+        target=args.target,
+        out_dir=args.out,
+        matches_per_player=args.matches_per_player,
+        max_players=args.max_players,
+    )
 
 
 if __name__ == "__main__":

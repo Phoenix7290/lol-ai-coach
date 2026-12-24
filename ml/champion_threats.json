@@ -1,0 +1,1534 @@
+{
+  "Aatrox": {
+    "ad_share": 0.95,
+    "ap_share": 0.0,
+    "true_share": 0.05,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "Ahri": {
+    "ad_share": 0.0,
+    "ap_share": 0.8,
+    "true_share": 0.2,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Akali": {
+    "ad_share": 0.1,
+    "ap_share": 0.9,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Akshan": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Alistar": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank",
+      "heavy_heal",
+      "point_click_cc_suppress"
+    ],
+    "archetype": "tank"
+  },
+  "Ambessa": {
+    "ad_share": 0.95,
+    "ap_share": 0.0,
+    "true_share": 0.05,
+    "tags": [
+      "heavy_shield",
+      "global_dive"
+    ],
+    "archetype": "bruiser"
+  },
+  "Amumu": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Anivia": {
+    "ad_share": 0.09,
+    "ap_share": 0.91,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Annie": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress"
+    ],
+    "archetype": "mage"
+  },
+  "Aphelios": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Ashe": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "marksman"
+  },
+  "AurelionSol": {
+    "ad_share": 0.2,
+    "ap_share": 0.8,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Aurora": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Azir": {
+    "ad_share": 0.43,
+    "ap_share": 0.57,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Bard": {
+    "ad_share": 0.44,
+    "ap_share": 0.56,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Belveth": {
+    "ad_share": 0.36,
+    "ap_share": 0.64,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "bruiser"
+  },
+  "Blitzcrank": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "tank"
+  },
+  "Brand": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "mage"
+  },
+  "Braum": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "anti_autoattack",
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Briar": {
+    "ad_share": 0.9,
+    "ap_share": 0.05,
+    "true_share": 0.05,
+    "tags": [
+      "heavy_heal",
+      "global_dive"
+    ],
+    "archetype": "bruiser"
+  },
+  "Caitlyn": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Camille": {
+    "ad_share": 0.65,
+    "ap_share": 0.0,
+    "true_share": 0.35,
+    "tags": [
+      "heavy_shield",
+      "global_dive"
+    ],
+    "archetype": "bruiser"
+  },
+  "Cassiopeia": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "mage"
+  },
+  "ChoGath": {
+    "ad_share": 0.1,
+    "ap_share": 0.6,
+    "true_share": 0.3,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Chogath": {
+    "ad_share": 0.1,
+    "ap_share": 0.6,
+    "true_share": 0.3,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Corki": {
+    "ad_share": 0.57,
+    "ap_share": 0.43,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Darius": {
+    "ad_share": 0.75,
+    "ap_share": 0.0,
+    "true_share": 0.25,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "Diana": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive",
+      "heavy_shield"
+    ],
+    "archetype": "bruiser"
+  },
+  "DrMundo": {
+    "ad_share": 0.55,
+    "ap_share": 0.45,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Draven": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Ekko": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Elise": {
+    "ad_share": 0.46,
+    "ap_share": 0.54,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Evelynn": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Ezreal": {
+    "ad_share": 0.75,
+    "ap_share": 0.25,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Fiddlesticks": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "global_dive"
+    ],
+    "archetype": "mage"
+  },
+  "Fiora": {
+    "ad_share": 0.65,
+    "ap_share": 0.0,
+    "true_share": 0.35,
+    "tags": [
+      "heavy_heal",
+      "anti_autoattack"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Fizz": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Galio": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive",
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Gangplank": {
+    "ad_share": 0.64,
+    "ap_share": 0.36,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "bruiser"
+  },
+  "Garen": {
+    "ad_share": 0.7,
+    "ap_share": 0.0,
+    "true_share": 0.3,
+    "tags": [
+      "heavy_heal",
+      "heavy_shield"
+    ],
+    "archetype": "bruiser"
+  },
+  "Gnar": {
+    "ad_share": 0.55,
+    "ap_share": 0.45,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Gragas": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "hp_tank"
+    ],
+    "archetype": "bruiser"
+  },
+  "Graves": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Gwen": {
+    "ad_share": 0.05,
+    "ap_share": 0.65,
+    "true_share": 0.3,
+    "tags": [
+      "anti_autoattack",
+      "heavy_heal"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Hecarim": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "global_dive"
+    ],
+    "archetype": "bruiser"
+  },
+  "Heimerdinger": {
+    "ad_share": 0.2,
+    "ap_share": 0.8,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Hwei": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Illaoi": {
+    "ad_share": 0.95,
+    "ap_share": 0.0,
+    "true_share": 0.05,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "Irelia": {
+    "ad_share": 0.75,
+    "ap_share": 0.25,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "Ivern": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "Janna": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "JarvanIV": {
+    "ad_share": 0.9,
+    "ap_share": 0.1,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive",
+      "heavy_shield"
+    ],
+    "archetype": "bruiser"
+  },
+  "Jax": {
+    "ad_share": 0.7,
+    "ap_share": 0.3,
+    "true_share": 0.0,
+    "tags": [
+      "anti_autoattack"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Jayce": {
+    "ad_share": 0.73,
+    "ap_share": 0.27,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Jhin": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Jinx": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "KSante": {
+    "ad_share": 0.75,
+    "ap_share": 0.1,
+    "true_share": 0.15,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Kaisa": {
+    "ad_share": 0.5,
+    "ap_share": 0.5,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "marksman"
+  },
+  "Kalista": {
+    "ad_share": 0.67,
+    "ap_share": 0.33,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Karma": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "Karthus": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "mage"
+  },
+  "Kassadin": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Katarina": {
+    "ad_share": 0.15,
+    "ap_share": 0.85,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Kayle": {
+    "ad_share": 0.46,
+    "ap_share": 0.54,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Kayn": {
+    "ad_share": 0.91,
+    "ap_share": 0.09,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Kennen": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "mage"
+  },
+  "KhaZix": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Khazix": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Kindred": {
+    "ad_share": 0.8,
+    "ap_share": 0.2,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Kled": {
+    "ad_share": 0.8,
+    "ap_share": 0.2,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "bruiser"
+  },
+  "KogMaw": {
+    "ad_share": 0.62,
+    "ap_share": 0.38,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Ksante": {
+    "ad_share": 0.75,
+    "ap_share": 0.1,
+    "true_share": 0.15,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "LeBlanc": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Leblanc": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "LeeSin": {
+    "ad_share": 0.85,
+    "ap_share": 0.15,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "bruiser"
+  },
+  "Leona": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress",
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Lillia": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "mage"
+  },
+  "Lissandra": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress"
+    ],
+    "archetype": "mage"
+  },
+  "Locke": {
+    "ad_share": 0.75,
+    "ap_share": 0.25,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Lucian": {
+    "ad_share": 0.9,
+    "ap_share": 0.1,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Lulu": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield",
+      "point_click_cc_suppress"
+    ],
+    "archetype": "enchanter"
+  },
+  "Lux": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Malphite": {
+    "ad_share": 0.15,
+    "ap_share": 0.85,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank",
+      "anti_autoattack"
+    ],
+    "archetype": "tank"
+  },
+  "Malzahar": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress"
+    ],
+    "archetype": "mage"
+  },
+  "Maokai": {
+    "ad_share": 0.33,
+    "ap_share": 0.67,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "MasterYi": {
+    "ad_share": 0.65,
+    "ap_share": 0.0,
+    "true_share": 0.35,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Mel": {
+    "ad_share": 0.18,
+    "ap_share": 0.82,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Milio": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "MissFortune": {
+    "ad_share": 0.9,
+    "ap_share": 0.1,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "MonkeyKing": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "bruiser"
+  },
+  "Mordekaiser": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield",
+      "hp_tank",
+      "point_click_cc_suppress"
+    ],
+    "archetype": "bruiser"
+  },
+  "Morgana": {
+    "ad_share": 0.11,
+    "ap_share": 0.89,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Naafiri": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Nami": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "enchanter"
+  },
+  "Nasus": {
+    "ad_share": 0.8,
+    "ap_share": 0.2,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank",
+      "heavy_heal",
+      "anti_autoattack"
+    ],
+    "archetype": "bruiser"
+  },
+  "Nautilus": {
+    "ad_share": 0.1,
+    "ap_share": 0.9,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress",
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Neeko": {
+    "ad_share": 0.1,
+    "ap_share": 0.9,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Nidalee": {
+    "ad_share": 0.42,
+    "ap_share": 0.58,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Nilah": {
+    "ad_share": 0.95,
+    "ap_share": 0.0,
+    "true_share": 0.05,
+    "tags": [
+      "anti_autoattack",
+      "heavy_heal"
+    ],
+    "archetype": "marksman"
+  },
+  "Nocturne": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Nunu": {
+    "ad_share": 0.36,
+    "ap_share": 0.64,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Olaf": {
+    "ad_share": 0.75,
+    "ap_share": 0.25,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Orianna": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Ornn": {
+    "ad_share": 0.4,
+    "ap_share": 0.6,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Pantheon": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress",
+      "global_dive"
+    ],
+    "archetype": "bruiser"
+  },
+  "Poppy": {
+    "ad_share": 0.75,
+    "ap_share": 0.25,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Pyke": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Qiyana": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Quinn": {
+    "ad_share": 0.82,
+    "ap_share": 0.18,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Rakan": {
+    "ad_share": 0.2,
+    "ap_share": 0.8,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "Rammus": {
+    "ad_share": 0.25,
+    "ap_share": 0.75,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank",
+      "anti_autoattack"
+    ],
+    "archetype": "tank"
+  },
+  "RedKayn": {
+    "ad_share": 0.9,
+    "ap_share": 0.05,
+    "true_share": 0.05,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "RekSai": {
+    "ad_share": 0.8,
+    "ap_share": 0.2,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Rell": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank",
+      "heavy_shield"
+    ],
+    "archetype": "tank"
+  },
+  "Renata": {
+    "ad_share": 0.18,
+    "ap_share": 0.82,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Renekton": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress",
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "Rengar": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Riven": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Rumble": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "mage"
+  },
+  "Ryze": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress"
+    ],
+    "archetype": "mage"
+  },
+  "Samira": {
+    "ad_share": 0.95,
+    "ap_share": 0.0,
+    "true_share": 0.05,
+    "tags": [
+      "anti_autoattack",
+      "heavy_heal"
+    ],
+    "archetype": "marksman"
+  },
+  "Sejuani": {
+    "ad_share": 0.2,
+    "ap_share": 0.8,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Senna": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "heavy_shield"
+    ],
+    "archetype": "marksman"
+  },
+  "Seraphine": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "Sett": {
+    "ad_share": 0.8,
+    "ap_share": 0.0,
+    "true_share": 0.2,
+    "tags": [
+      "heavy_shield",
+      "hp_tank"
+    ],
+    "archetype": "bruiser"
+  },
+  "Shaco": {
+    "ad_share": 0.57,
+    "ap_share": 0.43,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Shen": {
+    "ad_share": 0.45,
+    "ap_share": 0.55,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield",
+      "global_dive",
+      "anti_autoattack"
+    ],
+    "archetype": "tank"
+  },
+  "Shyvana": {
+    "ad_share": 0.73,
+    "ap_share": 0.27,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Singed": {
+    "ad_share": 0.36,
+    "ap_share": 0.64,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Sion": {
+    "ad_share": 0.7,
+    "ap_share": 0.3,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Sivir": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Skarner": {
+    "ad_share": 0.7,
+    "ap_share": 0.3,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress",
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Smolder": {
+    "ad_share": 0.65,
+    "ap_share": 0.2,
+    "true_share": 0.15,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Sona": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "Soraka": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "enchanter"
+  },
+  "Swain": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "hp_tank"
+    ],
+    "archetype": "mage"
+  },
+  "Sylas": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "Syndra": {
+    "ad_share": 0.0,
+    "ap_share": 0.95,
+    "true_share": 0.05,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "TahmKench": {
+    "ad_share": 0.15,
+    "ap_share": 0.85,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield",
+      "hp_tank",
+      "point_click_cc_suppress"
+    ],
+    "archetype": "tank"
+  },
+  "Taliyah": {
+    "ad_share": 0.11,
+    "ap_share": 0.89,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Talon": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "assassin"
+  },
+  "Taric": {
+    "ad_share": 0.44,
+    "ap_share": 0.56,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Teemo": {
+    "ad_share": 0.1,
+    "ap_share": 0.9,
+    "true_share": 0.0,
+    "tags": [
+      "anti_autoattack"
+    ],
+    "archetype": "marksman"
+  },
+  "Thresh": {
+    "ad_share": 0.1,
+    "ap_share": 0.9,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_shield"
+    ],
+    "archetype": "support"
+  },
+  "Tristana": {
+    "ad_share": 0.9,
+    "ap_share": 0.1,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Trundle": {
+    "ad_share": 0.9,
+    "ap_share": 0.1,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "hp_tank"
+    ],
+    "archetype": "bruiser"
+  },
+  "Tryndamere": {
+    "ad_share": 0.83,
+    "ap_share": 0.17,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "TwistedFate": {
+    "ad_share": 0.15,
+    "ap_share": 0.85,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive",
+      "point_click_cc_suppress"
+    ],
+    "archetype": "mage"
+  },
+  "Twitch": {
+    "ad_share": 0.85,
+    "ap_share": 0.15,
+    "true_share": 0.0,
+    "tags": [
+      "global_dive"
+    ],
+    "archetype": "marksman"
+  },
+  "Udyr": {
+    "ad_share": 0.67,
+    "ap_share": 0.33,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Urgot": {
+    "ad_share": 0.73,
+    "ap_share": 0.27,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Varus": {
+    "ad_share": 0.75,
+    "ap_share": 0.25,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "marksman"
+  },
+  "Vayne": {
+    "ad_share": 0.6,
+    "ap_share": 0.0,
+    "true_share": 0.4,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "marksman"
+  },
+  "Veigar": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Velkoz": {
+    "ad_share": 0.17,
+    "ap_share": 0.83,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Vex": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Vi": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [
+      "point_click_cc_suppress",
+      "global_dive"
+    ],
+    "archetype": "bruiser"
+  },
+  "Viego": {
+    "ad_share": 0.9,
+    "ap_share": 0.05,
+    "true_share": 0.05,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Viktor": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Vladimir": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "hp_tank"
+    ],
+    "archetype": "mage"
+  },
+  "Volibear": {
+    "ad_share": 0.64,
+    "ap_share": 0.36,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Warwick": {
+    "ad_share": 0.55,
+    "ap_share": 0.45,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "point_click_cc_suppress"
+    ],
+    "archetype": "bruiser"
+  },
+  "Xayah": {
+    "ad_share": 0.95,
+    "ap_share": 0.05,
+    "true_share": 0.0,
+    "tags": [
+      "anti_autoattack"
+    ],
+    "archetype": "marksman"
+  },
+  "Xerath": {
+    "ad_share": 0.09,
+    "ap_share": 0.91,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "XinZhao": {
+    "ad_share": 0.85,
+    "ap_share": 0.15,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal"
+    ],
+    "archetype": "bruiser"
+  },
+  "Yasuo": {
+    "ad_share": 0.9,
+    "ap_share": 0.05,
+    "true_share": 0.05,
+    "tags": [
+      "anti_autoattack",
+      "heavy_shield"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Yone": {
+    "ad_share": 0.65,
+    "ap_share": 0.2,
+    "true_share": 0.15,
+    "tags": [
+      "heavy_shield",
+      "global_dive"
+    ],
+    "archetype": "skirmisher"
+  },
+  "Yorick": {
+    "ad_share": 0.6,
+    "ap_share": 0.4,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank"
+    ],
+    "archetype": "tank"
+  },
+  "Yunara": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Yuumi": {
+    "ad_share": 0.0,
+    "ap_share": 1.0,
+    "true_share": 0.0,
+    "tags": [
+      "heavy_heal",
+      "heavy_shield"
+    ],
+    "archetype": "enchanter"
+  },
+  "Zaahen": {
+    "ad_share": 0.89,
+    "ap_share": 0.11,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "bruiser"
+  },
+  "Zac": {
+    "ad_share": 0.05,
+    "ap_share": 0.95,
+    "true_share": 0.0,
+    "tags": [
+      "hp_tank",
+      "heavy_heal",
+      "global_dive"
+    ],
+    "archetype": "tank"
+  },
+  "Zed": {
+    "ad_share": 1.0,
+    "ap_share": 0.0,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "assassin"
+  },
+  "Zeri": {
+    "ad_share": 0.85,
+    "ap_share": 0.15,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "marksman"
+  },
+  "Ziggs": {
+    "ad_share": 0.18,
+    "ap_share": 0.82,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Zilean": {
+    "ad_share": 0.2,
+    "ap_share": 0.8,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Zoe": {
+    "ad_share": 0.11,
+    "ap_share": 0.89,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  },
+  "Zyra": {
+    "ad_share": 0.33,
+    "ap_share": 0.67,
+    "true_share": 0.0,
+    "tags": [],
+    "archetype": "mage"
+  }
+}

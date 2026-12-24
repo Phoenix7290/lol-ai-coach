@@ -1,0 +1,37 @@
+{
+  "artifact": "build_ranker.onnx",
+  "schema_version": "1.0.0",
+  "input_name": "features",
+  "input_shape": [
+    "batch",
+    18
+  ],
+  "outputs": [
+    "score"
+  ],
+  "features": [
+    "champion_id_norm",
+    "game_minute",
+    "gold_diff_ratio",
+    "enemy_ad_share",
+    "enemy_ap_share",
+    "enemy_true_share",
+    "enemy_heavy_heal",
+    "enemy_heavy_shield",
+    "enemy_point_click_cc",
+    "enemy_hp_tank",
+    "enemy_anti_aa",
+    "enemy_global_dive",
+    "ally_ahead_flag",
+    "player_deaths_norm",
+    "current_item_slot_idx",
+    "candidate_item_id_hash",
+    "candidate_cost_norm",
+    "candidate_tag_match_score"
+  ],
+  "num_matches": 338,
+  "num_rows": 4308,
+  "split": "match_level",
+  "val_rmse": 0.26821,
+  "baseline_val_rmse": 0.36665
+}

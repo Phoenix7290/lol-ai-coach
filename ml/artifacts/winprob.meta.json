@@ -1,0 +1,41 @@
+{
+  "artifact": "winprob.onnx",
+  "schema_version": "1.0.0",
+  "input_name": "features",
+  "input_shape": [
+    "batch",
+    16
+  ],
+  "outputs": [
+    "label",
+    "probabilities"
+  ],
+  "features": [
+    "game_minute",
+    "gold_diff",
+    "xp_diff",
+    "cs_diff",
+    "kills_diff",
+    "deaths_diff",
+    "towers_diff",
+    "inhibs_diff",
+    "dragons_diff",
+    "barons_diff",
+    "heralds_diff",
+    "voidgrubs_diff",
+    "elder_diff",
+    "dragon_soul",
+    "avg_level_diff",
+    "alive_diff"
+  ],
+  "num_matches": 338,
+  "num_rows": 19464,
+  "val_brier": 0.17243,
+  "val_logloss": 0.51413,
+  "val_acc": 0.73085,
+  "baseline_val_brier": 0.18208,
+  "baseline_val_logloss": 0.55336,
+  "baseline_val_acc": 0.72849,
+  "monotone_constraints": true,
+  "best_iteration": 104
+}

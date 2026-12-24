@@ -54,6 +54,36 @@ _MF_CRIT_IDS = {3031, 3032, 3033, 3036, 3046, 3072, 3094, 3508, 6673, 6676}
 _MF_LETHALITY_IDS = {3142, 3814, 6694, 6695, 6696, 6697, 6698, 6699, 6701, 3179}
 _JAX_CORE_IDS = {3078, 6610, 3153, 3053, 3157, 3110, 6665, 3161, 6333}
 _JAX_SIDELANE_IDS = {3181, 3074, 3748, 3078, 3153}
+_HARD_TANK_ITEM_IDS = {
+    3047,  # Plated Steelcaps
+    3075,  # Thornmail
+    3050,  # Zeke's Convergence
+    3084,  # Heartsteel
+    3110,  # Frozen Heart
+    3143,  # Randuin's Omen
+    3068,  # Sunfire Aegis
+    3083,  # Warmog's Armor
+    3742,  # Dead Man's Plate
+    6665,  # Jak'Sho, The Protean
+    3065,  # Spirit Visage
+    3190,  # Locket of the Iron Solari
+    3109,  # Knight's Vow
+    3076,  # Bramble Vest
+    3082,  # Warden's Mail
+    6662,  # Iceborn Gauntlet
+    2502,  # Unending Despair
+    2504,  # Kaenic Rookern
+    3869,  # Celestial Opposition
+    3748,  # Titanic Hydra
+    3053,  # Sterak's Gage
+}
+_KNOWN_TANK_JUGGERNAUT_CHAMPS = {
+    "Malphite", "TahmKench", "Mordekaiser", "Ornn", "Sion", "Chogath", "DrMundo",
+    "Skarner", "Sejuani", "Zac", "Rammus", "Shen", "Nautilus", "Leona", "Braum",
+    "Alistar", "Maokai", "Poppy", "Amumu", "Galio", "Ksante", "Sett", "Darius",
+    "Garen", "Nasus", "Urgot", "Illaoi", "Volibear", "Udyr", "Trundle", "Aatrox",
+    "Swain", "Rell", "Blitzcrank", "Taric", "Singed", "Gragas", "Nunu", "JarvanIV",
+}
 
 
 def _player_item_ids(me: dict[str, Any]) -> list[int]:
@@ -75,6 +105,7 @@ def evaluate_miss_fortune(
     me: dict[str, Any],
     enemies: list[dict[str, Any]],
     items_map: dict[int, dict[str, Any]] | None = None,
+    duration_min: float | None = None,
 ) -> dict[str, Any]:
     item_ids = _player_item_ids(me)
     crit_count = sum(1 for i in item_ids if i in _MF_CRIT_IDS)
@@ -87,14 +118,37 @@ def evaluate_miss_fortune(
     else:
         detected_style = "hybrid"
 
-    tanky_enemies = sum(1 for e in enemies if int(e.get("totalDamageTaken", 0)) >= 28_000)
+    denom_min = max(15.0, float(duration_min) if duration_min else 30.0)
+    tanky_enemy_names: list[str] = []
+    for e in enemies:
+        dmg_taken = int(e.get("totalDamageTaken", 0) or 0)
+        mitigated = int(e.get("damageSelfMitigated", 0) or 0)
+        enemy_items = set(_player_item_ids(e))
+        tank_item_hits = len(enemy_items & _HARD_TANK_ITEM_IDS)
+        champ_name = str(e.get("championName", "") or "")
+        effective_soak_per_min = (dmg_taken + mitigated * 1.15) / denom_min
+
+        is_tanky = (
+            dmg_taken >= 28_000
+            or effective_soak_per_min >= 1350.0
+            or tank_item_hits >= 2
+            or (
+                champ_name in _KNOWN_TANK_JUGGERNAUT_CHAMPS
+                and (tank_item_hits >= 1 or mitigated >= 12_000)
+            )
+        )
+        if is_tanky:
+            tanky_enemy_names.append(champ_name or "Desconhecido")
+
+    tanky_enemies = len(tanky_enemy_names)
     recommended_style = "crit" if tanky_enemies >= 2 else "lethality"
     fit_ok = detected_style == recommended_style or (detected_style == "crit" and tanky_enemies >= 1)
 
     has_armor_pen = any(i in {3033, 3036, 6694} for i in item_ids)
+    names_txt = f" ({', '.join(tanky_enemy_names)})" if tanky_enemy_names else ""
     note = (
         f"Build detectada: {detected_style.upper()} (crit={crit_count}, lethality={leth_count}). "
-        f"Recomendada vs {tanky_enemies} inimigos resistentes: {recommended_style.upper()}."
+        f"Recomendada vs {tanky_enemies} inimigos resistentes{names_txt}: {recommended_style.upper()}."
     )
     if tanky_enemies >= 2 and not has_armor_pen:
         note += " Faltou item de penetração de armadura (LDR / Mortal Reminder / Serylda)."
@@ -108,6 +162,7 @@ def evaluate_miss_fortune(
         "lethality_items": leth_count,
         "has_armor_pen": has_armor_pen,
         "tanky_enemies": tanky_enemies,
+        "tanky_enemy_names": tanky_enemy_names,
         "summary": note,
     }
 
@@ -249,10 +304,11 @@ def evaluate_champion_specific(
     opp: dict[str, Any] | None = None,
     gold_diff_15: int | None = None,
     items_map: dict[int, dict[str, Any]] | None = None,
+    duration_min: float | None = None,
 ) -> dict[str, Any] | None:
     champ = str(me.get("championName", "") or "").lower().replace(" ", "").replace("'", "")
     if champ in ("missfortune", "mf"):
-        return evaluate_miss_fortune(me, enemies, items_map=items_map)
+        return evaluate_miss_fortune(me, enemies, items_map=items_map, duration_min=duration_min)
     if champ in ("kaisa", "kai'sa"):
         return evaluate_kaisa(me, items_map=items_map)
     if champ == "jax":

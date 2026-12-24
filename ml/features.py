@@ -37,33 +37,55 @@ BLUNDER_THRESHOLDS: Dict[str, float] = dict(CONTRACT["models"]["winprob"]["blund
 # services/sync is not running locally. Covers common threats + champion pool.
 KNOWN_ITEM_META: Dict[int, Tuple[int, Tuple[str, ...]]] = {
     # (gold_cost, tags)
-    3033: (3000, ("grievous_wounds", "armor_pen", "crit")),      # Mortal Reminder
-    3036: (3000, ("armor_pen", "crit")),                          # Lord Dominik's Regards
-    3153: (3200, ("anti_hp_tank", "on_hit", "lifesteal")),        # Blade of the Ruined King
-    3139: (3200, ("qss", "mr", "lifesteal")),                     # Mercurial Scimitar
-    3156: (3100, ("anti_ap", "lifeline", "mr")),                  # Maw of Malmortius
-    3026: (3200, ("anti_dive", "armor", "revive")),               # Guardian Angel
-    3091: (2800, ("anti_ap", "on_hit", "mr")),                    # Wit's End
-    3065: (2700, ("anti_ap", "hp", "heal_amp")),                  # Spirit Visage
-    3075: (2450, ("grievous_wounds", "anti_aa", "armor")),        # Thornmail
-    3110: (2500, ("anti_aa", "armor")),                           # Frozen Heart
-    3143: (2700, ("anti_aa", "anti_crit", "armor")),              # Randuin's Omen
-    3161: (3100, ("bruiser", "hp", "ability_haste")),             # Spear of Shojin
-    3078: (3333, ("spellblade", "bruiser", "core")),              # Trinity Force
-    3071: (3000, ("armor_pen", "anti_hp_tank", "hp")),            # Black Cleaver
-    3074: (3300, ("waveclear", "lifesteal", "core")),             # Ravenous Hydra
-    6692: (2900, ("lethality", "shield", "dueling")),             # Eclipse
-    6676: (3000, ("crit", "lethality", "core")),                  # The Collector
-    3031: (3400, ("crit", "core", "burst")),                      # Infinity Edge
-    3095: (3200, ("crit", "energized", "core")),                  # Stormrazor
-    3124: (3000, ("on_hit", "anti_hp_tank", "core")),             # Guinsoo's Rageblade
-    6672: (3100, ("on_hit", "core", "attack_speed")),             # Kraken Slayer
-    3157: (3250, ("anti_dive", "armor", "ap")),                   # Zhonya's Hourglass
-    3115: (3000, ("ap", "on_hit", "attack_speed")),               # Nashor's Tooth
-    6695: (2500, ("anti_shield", "lethality")),                   # Serpent's Fang
-    6609: (3100, ("grievous_wounds", "bruiser", "hp")),           # Chempunk Chainsword
-    6610: (3100, ("bruiser", "heal", "hp")),                      # Sundered Sky
-    3053: (3200, ("anti_dive", "tenacity", "hp")),                # Sterak's Gage
+    3033: (3000, ("grievous_wounds", "armor_pen", "anti_hp_tank", "crit")),  # Mortal Reminder
+    3036: (3000, ("armor_pen", "anti_hp_tank", "crit")),                     # Lord Dominik's Regards
+    3153: (3200, ("anti_hp_tank", "on_hit", "lifesteal")),                   # Blade of the Ruined King
+    3139: (3200, ("qss", "mr", "lifesteal")),                                # Mercurial Scimitar
+    3156: (3100, ("anti_ap", "lifeline", "mr")),                             # Maw of Malmortius
+    3026: (3200, ("anti_dive", "armor", "revive")),                          # Guardian Angel
+    3091: (2800, ("anti_ap", "on_hit", "mr")),                               # Wit's End
+    3065: (2700, ("anti_ap", "hp", "heal_amp")),                             # Spirit Visage
+    3075: (2450, ("grievous_wounds", "anti_aa", "armor")),                   # Thornmail
+    3110: (2500, ("anti_aa", "armor")),                                      # Frozen Heart
+    3143: (2700, ("anti_aa", "anti_crit", "armor")),                         # Randuin's Omen
+    3161: (3100, ("bruiser", "hp", "ability_haste")),                        # Spear of Shojin
+    3078: (3333, ("spellblade", "bruiser", "core")),                         # Trinity Force
+    3071: (3000, ("armor_pen", "anti_hp_tank", "hp")),                       # Black Cleaver
+    3074: (3300, ("waveclear", "lifesteal", "core")),                        # Ravenous Hydra
+    6692: (2900, ("lethality", "shield", "dueling")),                        # Eclipse
+    6676: (3000, ("crit", "lethality", "core")),                             # The Collector
+    3031: (3400, ("crit", "core", "burst")),                                 # Infinity Edge
+    3095: (3200, ("crit", "energized", "core")),                             # Stormrazor
+    3124: (3000, ("on_hit", "anti_hp_tank", "core")),                        # Guinsoo's Rageblade
+    6672: (3100, ("on_hit", "core", "attack_speed")),                        # Kraken Slayer
+    3157: (3250, ("anti_dive", "armor", "ap")),                              # Zhonya's Hourglass
+    3115: (3000, ("ap", "on_hit", "attack_speed")),                          # Nashor's Tooth
+    6695: (2500, ("anti_shield", "lethality")),                              # Serpent's Fang
+    6609: (3100, ("grievous_wounds", "bruiser", "hp")),                      # Chempunk Chainsword
+    6610: (3100, ("bruiser", "heal", "hp")),                                 # Sundered Sky
+    3053: (3200, ("anti_dive", "tenacity", "hp")),                           # Sterak's Gage
+    # Season 16 / expanded roster
+    6697: (2800, ("lethality", "core", "snowball")),                         # Hubris
+    3814: (3000, ("lethality", "anti_dive", "spellshield")),                 # Edge of Night
+    3072: (3400, ("crit", "lifesteal", "core")),                             # Bloodthirster
+    6694: (3000, ("armor_pen", "anti_hp_tank", "lethality")),                # Serylda's Grudge
+    3142: (2800, ("lethality", "mobility", "core")),                         # Youmuu's Ghostblade
+    6701: (2700, ("lethality", "burst")),                                    # Opportunity
+    3508: (3150, ("crit", "core", "spellblade")),                            # Essence Reaver
+    3094: (2650, ("crit", "range", "attack_speed")),                         # Rapid Firecannon
+    3046: (2650, ("crit", "attack_speed", "mobility")),                      # Phantom Dancer
+    3085: (2650, ("crit", "attack_speed", "on_hit")),                        # Runaan's Hurricane
+    3302: (3000, ("on_hit", "armor_pen", "anti_hp_tank", "anti_ap")),        # Terminus
+    6673: (3000, ("crit", "lifeline", "anti_dive")),                         # Immortal Shieldbow
+    6675: (2650, ("crit", "attack_speed", "ability_haste")),                 # Navori Flickerblade
+    6333: (3300, ("bruiser", "anti_dive", "armor")),                         # Death's Dance
+    6665: (3200, ("tank", "armor", "mr", "anti_ap")),                        # Jak'Sho, The Protean
+    3748: (3300, ("bruiser", "hp", "waveclear")),                            # Titanic Hydra
+    3084: (3000, ("tank", "hp")),                                            # Heartsteel
+    3181: (3000, ("bruiser", "hp", "sidelane")),                             # Hullbreaker
+    3032: (2900, ("crit", "core", "attack_speed")),                          # Yun Tal Wildarrows
+    2510: (3100, ("ap", "spellblade", "hp")),                                # Dawn and Dusk
+    3146: (3000, ("ap", "ad", "lifesteal")),                                 # Hextech Gunblade
 }
 
 KNOWN_CHAMP_THREATS: Dict[str, Tuple[Tuple[float, float, float], Tuple[str, ...]]] = {
@@ -107,6 +129,40 @@ KNOWN_CHAMP_THREATS: Dict[str, Tuple[Tuple[float, float, float], Tuple[str, ...]
 }
 
 
+CHAMPION_THREATS_PATH = Path(__file__).resolve().parent / "champion_threats.json"
+
+
+def _load_champion_threats() -> Dict[str, Dict[str, Any]]:
+    threats: Dict[str, Dict[str, Any]] = {}
+    if CHAMPION_THREATS_PATH.exists():
+        with CHAMPION_THREATS_PATH.open("r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if isinstance(raw, dict):
+            for cid, entry in raw.items():
+                if not isinstance(entry, dict):
+                    continue
+                threats[str(cid)] = {
+                    "ad_share": float(entry.get("ad_share", 0.5)),
+                    "ap_share": float(entry.get("ap_share", 0.45)),
+                    "true_share": float(entry.get("true_share", 0.05)),
+                    "tags": list(entry.get("tags", [])),
+                    "archetype": str(entry.get("archetype", "specialist")),
+                }
+    for cid, ((ad, ap, tr), tags) in KNOWN_CHAMP_THREATS.items():
+        if cid not in threats:
+            threats[cid] = {
+                "ad_share": float(ad),
+                "ap_share": float(ap),
+                "true_share": float(tr),
+                "tags": list(tags),
+                "archetype": "specialist",
+            }
+    return threats
+
+
+CHAMPION_THREATS: Dict[str, Dict[str, Any]] = _load_champion_threats()
+
+
 def compute_tag_match_score(item_tags: Sequence[str], enemy_threat_rates: Dict[str, float]) -> float:
     """Deterministic counter-tag synergy score in [0.0, 1.0].
 
@@ -122,14 +178,19 @@ def compute_tag_match_score(item_tags: Sequence[str], enemy_threat_rates: Dict[s
         score += 0.28 * min(1.0, enemy_threat_rates["heavy_shield"] * 2.5)
     if "qss" in tag_set and enemy_threat_rates.get("point_click_cc_suppress", 0.0) > 0.0:
         score += 0.30 * min(1.0, enemy_threat_rates["point_click_cc_suppress"] * 2.5)
-    if "anti_hp_tank" in tag_set and enemy_threat_rates.get("hp_tank", 0.0) > 0.0:
+    if ("anti_hp_tank" in tag_set or "armor_pen" in tag_set) and enemy_threat_rates.get("hp_tank", 0.0) > 0.0:
         score += 0.26 * min(1.0, enemy_threat_rates["hp_tank"] * 2.5)
-    if "anti_dive" in tag_set and enemy_threat_rates.get("global_dive", 0.0) > 0.0:
-        score += 0.24 * min(1.0, enemy_threat_rates["global_dive"] * 2.5)
+    dive_threat = max(
+        enemy_threat_rates.get("global_dive", 0.0),
+        enemy_threat_rates.get("point_click_cc_suppress", 0.0),
+    )
+    if "anti_dive" in tag_set and dive_threat > 0.0:
+        score += 0.24 * min(1.0, dive_threat * 2.5)
     if "anti_aa" in tag_set and enemy_threat_rates.get("ad_share", 0.5) >= 0.55:
         score += 0.20 * min(1.0, enemy_threat_rates.get("ad_share", 0.5))
-    if "anti_ap" in tag_set and enemy_threat_rates.get("ap_share", 0.4) >= 0.45:
-        score += 0.22 * min(1.0, enemy_threat_rates.get("ap_share", 0.4))
+    ap_share = enemy_threat_rates.get("ap_share", 0.4)
+    if "anti_ap" in tag_set and ap_share >= 0.45:
+        score += 0.34 * min(1.0, max(0.0, (ap_share - 0.35) / 0.45))
     return float(max(0.0, min(1.0, score)))
 
 
@@ -224,17 +285,27 @@ def extract_winprob_rows_from_match(
     X_rows: List[List[float]] = []
     y_rows: List[int] = []
     meta_rows: List[Dict[str, Any]] = []
+    respawn_until_ms: Dict[int, int] = {}
+    last_level: Dict[int, int] = {int(p.get("participantId", 0)): 1 for p in participants if p.get("participantId")}
+    prev_pf_by_pid: Dict[int, Dict[str, Any]] = {}
+    inactive_streak: Dict[int, int] = {int(p.get("participantId", 0)): 0 for p in participants if p.get("participantId")}
 
-    for frame in frames:
+    for f_idx, frame in enumerate(frames):
+        frame_ts = int(frame.get("timestamp", 0) or 0)
         for ev in frame.get("events", []):
             ev_type = ev.get("type")
             if ev_type == "CHAMPION_KILL":
                 killer_team = _team_of_participant(int(ev.get("killerId", 0)))
-                victim_team = _team_of_participant(int(ev.get("victimId", 0)))
+                vid = int(ev.get("victimId", 0))
+                victim_team = _team_of_participant(vid)
                 if killer_team in (100, 200):
                     kills[killer_team] += 1
                 if victim_team in (100, 200):
                     deaths[victim_team] += 1
+                if vid:
+                    lvl = max(1, int(last_level.get(vid, 1)))
+                    ev_ts = int(ev.get("timestamp", frame_ts) or frame_ts)
+                    respawn_until_ms[vid] = ev_ts + int((10.0 + 2.5 * lvl) * 1000)
             elif ev_type == "BUILDING_KILL":
                 # In Riot Match-V5 Timeline, ev["teamId"] is the team that LOST the building.
                 lost_team = int(ev.get("teamId", 0))
@@ -278,6 +349,7 @@ def extract_winprob_rows_from_match(
         lvl_sum = {100: 0.0, 200: 0.0}
         cnt = {100: 0, 200: 0}
 
+        alive_active = {100: 0, 200: 0}
         for pid_str, pf in pframes.items():
             try:
                 pid = int(pid_str)
@@ -289,15 +361,53 @@ def extract_winprob_rows_from_match(
             gold[tid] += float(pf.get("totalGold", 0.0))
             xp[tid] += float(pf.get("xp", 0.0))
             cs[tid] += float(pf.get("minionsKilled", 0.0)) + float(pf.get("jungleMinionsKilled", 0.0))
-            lvl_sum[tid] += float(pf.get("level", 1.0))
+            lvl = int(pf.get("level", 1) or 1)
+            lvl_sum[tid] += float(lvl)
+            last_level[pid] = lvl
             cnt[tid] += 1
 
-        game_minute = float(frame.get("timestamp", 0.0)) / 60000.0
+            # Track AFK streak (minute 2+ with position present, zero XP/CS/dmg gain in fountain or <=150u)
+            if f_idx >= 2 and pid in prev_pf_by_pid:
+                curr_pos = pf.get("position")
+                prev_pf = prev_pf_by_pid[pid]
+                prev_pos = prev_pf.get("position")
+                if curr_pos and "x" in curr_pos and "y" in curr_pos:
+                    cx, cy = int(curr_pos["x"]), int(curr_pos["y"])
+                    in_fountain = (tid == 100 and cx <= 2200 and cy <= 2200) or (
+                        tid == 200 and cx >= 12800 and cy >= 12800
+                    )
+                    moved = (
+                        math.hypot(cx - int(prev_pos["x"]), cy - int(prev_pos["y"]))
+                        if (prev_pos and "x" in prev_pos and "y" in prev_pos)
+                        else 9999.0
+                    )
+                    xp_d = int(pf.get("xp", 0) or 0) - int(prev_pf.get("xp", 0) or 0)
+                    cs_d = (int(pf.get("minionsKilled", 0) or 0) + int(pf.get("jungleMinionsKilled", 0) or 0)) - (
+                        int(prev_pf.get("minionsKilled", 0) or 0) + int(prev_pf.get("jungleMinionsKilled", 0) or 0)
+                    )
+                    dmg_d = int((pf.get("damageStats") or {}).get("totalDamageDoneToChampions", 0) or 0) - int(
+                        (prev_pf.get("damageStats") or {}).get("totalDamageDoneToChampions", 0) or 0
+                    )
+                    if xp_d == 0 and cs_d == 0 and dmg_d == 0 and (in_fountain or moved <= 150.0):
+                        inactive_streak[pid] = inactive_streak.get(pid, 0) + 1
+                    else:
+                        inactive_streak[pid] = 0
+                else:
+                    inactive_streak[pid] = 0
+            prev_pf_by_pid[pid] = pf
+
+            is_alive = frame_ts >= respawn_until_ms.get(pid, -1)
+            is_not_afk = inactive_streak.get(pid, 0) < 4
+            if is_alive and is_not_afk:
+                alive_active[tid] += 1
+
+        game_minute = float(frame_ts) / 60000.0
         for ally in teams:
             enemy = 200 if ally == 100 else 100
             ally_avg_lvl = lvl_sum[ally] / max(1, cnt[ally])
             enemy_avg_lvl = lvl_sum[enemy] / max(1, cnt[enemy])
             soul_val = 1.0 if soul_holder == ally else (-1.0 if soul_holder == enemy else 0.0)
+            alive_diff = float(max(-5, min(5, alive_active[ally] - alive_active[enemy])))
             row = [
                 game_minute,
                 gold[ally] - gold[enemy],
@@ -314,7 +424,7 @@ def extract_winprob_rows_from_match(
                 float(elders[ally] - elders[enemy]),
                 soul_val,
                 ally_avg_lvl - enemy_avg_lvl,
-                0.0,  # alive_diff unavailable in minute-snapshot Match-V5 frame
+                alive_diff,
             ]
             X_rows.append(row)
             y_rows.append(int(team_wins[ally]))
@@ -351,7 +461,14 @@ def _summarize_enemy_profile(enemy_champions: Sequence[str]) -> Dict[str, float]
         "global_dive": 0.0,
     }
     for champ in enemy_champions:
-        (c_ad, c_ap, c_tr), c_tags = KNOWN_CHAMP_THREATS.get(champ, ((0.50, 0.45, 0.05), ()))
+        entry = CHAMPION_THREATS.get(champ)
+        if entry is not None:
+            c_ad = float(entry["ad_share"])
+            c_ap = float(entry["ap_share"])
+            c_tr = float(entry["true_share"])
+            c_tags = entry["tags"]
+        else:
+            (c_ad, c_ap, c_tr), c_tags = KNOWN_CHAMP_THREATS.get(champ, ((0.50, 0.45, 0.05), ()))
         ad += c_ad
         ap += c_ap
         tr += c_tr
@@ -379,8 +496,18 @@ def make_build_ranker_vector(
     candidate_tags: Optional[Sequence[str]] = None,
 ) -> np.ndarray:
     """Build exact 18-dim float32 feature vector matching ml/contract.json."""
-    champ_idx = CHAMPION_POOL.get(champion_name, 0)
-    champ_norm = float(champ_idx) / 3.0
+    if champion_name in CHAMPION_POOL:
+        champ_norm = float(CHAMPION_POOL[champion_name]) / 3.0
+    else:
+        arch = str((CHAMPION_THREATS.get(champion_name) or {}).get("archetype", "specialist")).lower()
+        if arch == "marksman":
+            champ_norm = -0.25
+        elif arch in ("bruiser", "skirmisher"):
+            champ_norm = -0.50
+        elif arch == "assassin":
+            champ_norm = -0.75
+        else:
+            champ_norm = -1.0
     denom = max(10000.0, game_minute * 1000.0)
     gold_ratio = max(-1.0, min(1.0, team_gold_diff / denom))
     profile = _summarize_enemy_profile(enemy_champions)
@@ -416,20 +543,25 @@ def make_build_ranker_vector(
     return vec
 
 
-def extract_build_ranker_rows_from_match(
+def extract_build_ranker_rows_with_meta(
     match_data: Dict[str, Any],
     timeline_data: Dict[str, Any],
-) -> Tuple[np.ndarray, np.ndarray]:
-    """Extract (state, candidate_item) -> target_score rows for build_ranker training.
+) -> Tuple[np.ndarray, np.ndarray, List[Dict[str, Any]]]:
+    """Extract (state, candidate_item) -> target_score rows plus per-row metadata.
 
-    Target blends actual match win outcome (0.65) with counter-tag synergy (0.35)
-    so training remains informative even on small offline datasets.
+    Skips purchases undone via ITEM_UNDO and returns (X, y, metas) where each meta
+    contains match_id, champion, archetype, in_pool, and item_id.
     """
     info = match_data.get("info", {})
     participants = info.get("participants", [])
     if not participants:
-        return np.zeros((0, len(BUILD_RANKER_FEATURES)), dtype=np.float32), np.zeros((0,), dtype=np.float32)
+        return (
+            np.zeros((0, len(BUILD_RANKER_FEATURES)), dtype=np.float32),
+            np.zeros((0,), dtype=np.float32),
+            [],
+        )
 
+    match_id = str(match_data.get("metadata", {}).get("matchId", "unknown"))
     pid_map: Dict[int, Dict[str, Any]] = {}
     team_champs: Dict[int, List[str]] = {100: [], 200: []}
     for p in participants:
@@ -443,6 +575,7 @@ def extract_build_ranker_rows_from_match(
     frames = timeline_data.get("info", {}).get("frames", [])
     X_rows: List[np.ndarray] = []
     y_rows: List[float] = []
+    meta_rows: List[Dict[str, Any]] = []
 
     team_gold = {100: 0.0, 200: 0.0}
     deaths_by_pid: Dict[int, int] = {pid: 0 for pid in pid_map}
@@ -467,6 +600,17 @@ def extract_build_ranker_rows_from_match(
                 vid = int(ev.get("victimId", 0))
                 if vid in deaths_by_pid:
                     deaths_by_pid[vid] += 1
+            elif ev_type == "ITEM_UNDO":
+                pid = int(ev.get("participantId", 0))
+                before_id = int(ev.get("beforeId", 0) or 0)
+                if pid in pid_map and before_id:
+                    for idx in range(len(meta_rows) - 1, -1, -1):
+                        if meta_rows[idx].get("pid") == pid and meta_rows[idx].get("item_id") == before_id:
+                            X_rows.pop(idx)
+                            y_rows.pop(idx)
+                            meta_rows.pop(idx)
+                            completed_by_pid[pid] = max(0, completed_by_pid.get(pid, 1) - 1)
+                            break
             elif ev_type == "ITEM_PURCHASED":
                 pid = int(ev.get("participantId", 0))
                 item_id = int(ev.get("itemId", 0))
@@ -479,8 +623,9 @@ def extract_build_ranker_rows_from_match(
                 enemy_tid = 200 if tid == 100 else 100
                 minute = float(ev.get("timestamp", 0.0)) / 60000.0
                 gold_diff = team_gold[tid] - team_gold[enemy_tid]
+                cname = str(p.get("championName", ""))
                 vec = make_build_ranker_vector(
-                    champion_name=str(p.get("championName", "")),
+                    champion_name=cname,
                     game_minute=minute,
                     team_gold_diff=gold_diff,
                     enemy_champions=team_champs[enemy_tid],
@@ -491,12 +636,36 @@ def extract_build_ranker_rows_from_match(
                 completed_by_pid[pid] = completed_by_pid.get(pid, 0) + 1
                 win_label = 1.0 if p.get("win") else 0.0
                 target = 0.65 * win_label + 0.35 * float(vec[17])
+                archetype = str((CHAMPION_THREATS.get(cname) or {}).get("archetype", "specialist"))
                 X_rows.append(vec)
                 y_rows.append(float(target))
+                meta_rows.append(
+                    {
+                        "match_id": match_id,
+                        "pid": pid,
+                        "champion": cname,
+                        "archetype": archetype,
+                        "in_pool": cname in CHAMPION_POOL,
+                        "item_id": item_id,
+                    }
+                )
 
     if not X_rows:
-        return np.zeros((0, len(BUILD_RANKER_FEATURES)), dtype=np.float32), np.zeros((0,), dtype=np.float32)
-    return np.stack(X_rows, axis=0).astype(np.float32), np.asarray(y_rows, dtype=np.float32)
+        return (
+            np.zeros((0, len(BUILD_RANKER_FEATURES)), dtype=np.float32),
+            np.zeros((0,), dtype=np.float32),
+            [],
+        )
+    return np.stack(X_rows, axis=0).astype(np.float32), np.asarray(y_rows, dtype=np.float32), meta_rows
+
+
+def extract_build_ranker_rows_from_match(
+    match_data: Dict[str, Any],
+    timeline_data: Dict[str, Any],
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Extract (state, candidate_item) -> target_score rows for build_ranker training."""
+    X, y, _ = extract_build_ranker_rows_with_meta(match_data, timeline_data)
+    return X, y
 
 
 def load_cached_matches(data_dir: Path | str) -> List[Tuple[Dict[str, Any], Dict[str, Any]]]:
@@ -614,16 +783,28 @@ def build_winprob_dataset(pairs: Iterable[Tuple[Dict[str, Any], Dict[str, Any]]]
     return np.concatenate(Xs, axis=0), np.concatenate(ys, axis=0), metas
 
 
-def build_ranker_dataset(pairs: Iterable[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Tuple[np.ndarray, np.ndarray]:
-    Xs, ys = [], []
+def build_ranker_dataset_with_meta(
+    pairs: Iterable[Tuple[Dict[str, Any], Dict[str, Any]]],
+) -> Tuple[np.ndarray, np.ndarray, List[Dict[str, Any]]]:
+    Xs, ys, metas = [], [], []
     for match_data, timeline_data in pairs:
-        X, y = extract_build_ranker_rows_from_match(match_data, timeline_data)
+        X, y, meta = extract_build_ranker_rows_with_meta(match_data, timeline_data)
         if len(X):
             Xs.append(X)
             ys.append(y)
+            metas.extend(meta)
     if not Xs:
-        return np.zeros((0, len(BUILD_RANKER_FEATURES)), dtype=np.float32), np.zeros((0,), dtype=np.float32)
-    return np.concatenate(Xs, axis=0), np.concatenate(ys, axis=0)
+        return (
+            np.zeros((0, len(BUILD_RANKER_FEATURES)), dtype=np.float32),
+            np.zeros((0,), dtype=np.float32),
+            [],
+        )
+    return np.concatenate(Xs, axis=0), np.concatenate(ys, axis=0), metas
+
+
+def build_ranker_dataset(pairs: Iterable[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Tuple[np.ndarray, np.ndarray]:
+    X, y, _ = build_ranker_dataset_with_meta(pairs)
+    return X, y
 
 
 def assert_finite(X: np.ndarray, name: str = "X") -> None:

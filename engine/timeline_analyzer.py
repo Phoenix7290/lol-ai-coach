@@ -48,6 +48,101 @@ def _dist(p1: tuple[int, int], p2: tuple[int, int]) -> float:
     return math.hypot(p1[0] - p2[0], p1[1] - p2[1])
 
 
+def detect_afk_players(
+    match: dict[str, Any],
+    timeline: dict[str, Any],
+) -> dict[int, dict[str, Any]]:
+    """Detect AFK/disconnected players deterministically from Match-V5 Timeline frames.
+
+    A frame interval (from minute 2 onward) counts as inactive when a player has
+    zero XP/CS/champion-damage gain AND is either inside their team fountain or
+    moved <= 150 units since the previous frame.
+    """
+    participants = match.get("info", {}).get("participants", [])
+    frames = timeline.get("info", {}).get("frames", [])
+    result: dict[int, dict[str, Any]] = {}
+
+    for p in participants:
+        pid = int(p.get("participantId", 0) or 0)
+        team_id = int(p.get("teamId", 0) or 0)
+        if not pid:
+            continue
+
+        inactive_flags: list[tuple[int, bool]] = []
+        for idx in range(2, len(frames)):
+            prev_pf = frames[idx - 1].get("participantFrames", {}).get(str(pid), {})
+            curr_pf = frames[idx].get("participantFrames", {}).get(str(pid), {})
+            prev_pos = prev_pf.get("position")
+            curr_pos = curr_pf.get("position")
+            if not (curr_pos and "x" in curr_pos and "y" in curr_pos):
+                inactive_flags.append((idx - 1, False))
+                continue
+
+            cx, cy = int(curr_pos["x"]), int(curr_pos["y"])
+            in_fountain = (team_id == 100 and cx <= 2200 and cy <= 2200) or (
+                team_id == 200 and cx >= 12800 and cy >= 12800
+            )
+            if prev_pos and "x" in prev_pos and "y" in prev_pos:
+                moved_dist = math.hypot(cx - int(prev_pos["x"]), cy - int(prev_pos["y"]))
+            else:
+                moved_dist = 9999.0
+
+            xp_delta = int(curr_pf.get("xp", 0) or 0) - int(prev_pf.get("xp", 0) or 0)
+            prev_cs = int(prev_pf.get("minionsKilled", 0) or 0) + int(
+                prev_pf.get("jungleMinionsKilled", 0) or 0
+            )
+            curr_cs = int(curr_pf.get("minionsKilled", 0) or 0) + int(
+                curr_pf.get("jungleMinionsKilled", 0) or 0
+            )
+            cs_delta = curr_cs - prev_cs
+            prev_dmg = int((prev_pf.get("damageStats") or {}).get("totalDamageDoneToChampions", 0) or 0)
+            curr_dmg = int((curr_pf.get("damageStats") or {}).get("totalDamageDoneToChampions", 0) or 0)
+            dmg_delta = curr_dmg - prev_dmg
+
+            is_inactive = (xp_delta == 0 and cs_delta == 0 and dmg_delta == 0) and (
+                in_fountain or moved_dist <= 150.0
+            )
+            inactive_flags.append((idx - 1, is_inactive))
+
+        max_streak = 0
+        max_start: int | None = None
+        cur_streak = 0
+        cur_start: int | None = None
+        for start_min, flag in inactive_flags:
+            if flag:
+                if cur_streak == 0:
+                    cur_start = start_min
+                cur_streak += 1
+                if cur_streak > max_streak:
+                    max_streak = cur_streak
+                    max_start = cur_start
+            else:
+                cur_streak = 0
+                cur_start = None
+
+        tail_streak = cur_streak
+        tail_start = cur_start
+        is_afk = tail_streak >= 4 or max_streak >= 5
+        if tail_streak >= 4:
+            afk_since = tail_start
+            afk_minutes = tail_streak
+        elif max_streak >= 5:
+            afk_since = max_start
+            afk_minutes = max_streak
+        else:
+            afk_since = None
+            afk_minutes = 0
+
+        result[pid] = {
+            "is_afk": is_afk,
+            "afk_since_min": afk_since,
+            "afk_minutes": afk_minutes,
+            "max_inactive_streak_min": max_streak,
+        }
+
+    return result
+
+
 def _player_pos_at(frames: list[dict[str, Any]], pid: int, ts_ms: int) -> tuple[int, int] | None:
     if not frames:
         return None
@@ -142,13 +237,27 @@ def analyze_deaths_v2(
                     )
 
             elif etype in ("ELITE_MONSTER_KILL", "BUILDING_KILL"):
+                if etype == "ELITE_MONSTER_KILL":
+                    taker = int(ev.get("killerTeamId") or 0)
+                    if taker not in (100, 200):
+                        kid = int(ev.get("killerId", 0) or 0)
+                        taker = 100 if 1 <= kid <= 5 else (200 if 6 <= kid <= 10 else 0)
+                    is_enemy_gain = taker in (100, 200) and taker != my_team
+                    obj_team = taker
+                else:
+                    # In Match-V5 Timeline, BUILDING_KILL ev["teamId"] is the team that LOST the building.
+                    lost_team = int(ev.get("teamId") or 0)
+                    is_enemy_gain = lost_team == my_team
+                    obj_team = 200 if lost_team == 100 else (100 if lost_team == 200 else 0)
+
                 objectives.append(
                     {
                         "ts_ms": ts_ms,
                         "min": round(ts_ms / 60_000.0, 1),
                         "type": etype,
                         "sub": ev.get("monsterType") or ev.get("buildingType") or "",
-                        "team": ev.get("killerTeamId") or ev.get("teamId"),
+                        "team": obj_team,
+                        "is_enemy_gain": is_enemy_gain,
                     }
                 )
 
@@ -199,14 +308,14 @@ def analyze_deaths_v2(
         post_objs = [
             f"{o['sub']}@{o['min']}m"
             for o in objectives
-            if 0 <= (o["ts_ms"] - ts) <= 75_000
+            if o["is_enemy_gain"] and 0 <= (o["ts_ms"] - ts) <= 75_000
         ]
 
-        # Pre-objective death flag: died within 90s before an elite monster objective event
+        # Pre-objective death flag: died within 90s before an enemy elite monster objective event
         pre_objective_events = [
             f"{o['sub']}@{o['min']}m"
             for o in objectives
-            if o["type"] == "ELITE_MONSTER_KILL" and 0 <= (o["ts_ms"] - ts) <= 90_000
+            if o["is_enemy_gain"] and o["type"] == "ELITE_MONSTER_KILL" and 0 <= (o["ts_ms"] - ts) <= 90_000
         ]
         # Also flag deaths around standard river dragon/baron spawn windows when in river/jungle
         is_pre_objective = bool(pre_objective_events) or (
@@ -249,7 +358,10 @@ def analyze_recall_economy(
 
     for frame in frames:
         for ev in frame.get("events", []):
-            if ev.get("type") == "ITEM_PURCHASED" and ev.get("participantId") == my_pid:
+            ev_type = ev.get("type")
+            if ev.get("participantId") != my_pid:
+                continue
+            if ev_type == "ITEM_PURCHASED":
                 iid = int(ev.get("itemId", 0) or 0)
                 if iid in CONSUMABLE_AND_TRINKET_IDS:
                     continue
@@ -264,6 +376,13 @@ def analyze_recall_economy(
                         "is_completed": bool(meta.get("is_completed", False)),
                     }
                 )
+            elif ev_type == "ITEM_UNDO":
+                before_id = int(ev.get("beforeId", 0) or 0)
+                if before_id and before_id not in CONSUMABLE_AND_TRINKET_IDS:
+                    for idx in range(len(purchases) - 1, -1, -1):
+                        if purchases[idx]["item_id"] == before_id:
+                            purchases.pop(idx)
+                            break
 
     # Group purchases within 20s as a single base/recall shop visit
     recalls: list[dict[str, Any]] = []

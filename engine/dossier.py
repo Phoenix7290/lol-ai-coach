@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .champions import evaluate_champion_specific
-from .timeline_analyzer import analyze_deaths_v2, analyze_recall_economy
+from .timeline_analyzer import analyze_deaths_v2, analyze_recall_economy, detect_afk_players
 
 
 def build_dossier_v2_data(
@@ -48,11 +48,73 @@ def build_dossier_v2_data(
         og = int(f15.get(str(opp["participantId"]), {}).get("totalGold", 0))
         my_gd15 = mg - og
 
+    afk_map = detect_afk_players(match, timeline)
     deaths, killed_me, assisted_me = analyze_deaths_v2(match, timeline, my_pid, my_team)
     economy = analyze_recall_economy(timeline, my_pid, items_map)
     champ_eval = evaluate_champion_specific(
-        me, enemies, opp=opp, gold_diff_15=my_gd15, items_map=items_map
+        me,
+        enemies,
+        opp=opp,
+        gold_diff_15=my_gd15,
+        items_map=items_map,
+        duration_min=dur_min,
     )
+
+    allies_summary = []
+    for a in allies:
+        apid = int(a["participantId"])
+        if apid == my_pid:
+            continue
+        afk_info = afk_map.get(apid, {})
+        allies_summary.append(
+            {
+                "champion": a["championName"],
+                "position": a.get("teamPosition", ""),
+                "kda": f"{a['kills']}/{a['deaths']}/{a['assists']}",
+                "cs": a["totalMinionsKilled"] + a["neutralMinionsKilled"],
+                "level": int(a.get("champLevel", 1) or 1),
+                "gold_earned": int(a.get("goldEarned", 0) or 0),
+                "damage_to_champions": int(a.get("totalDamageDealtToChampions", 0) or 0),
+                "physical_damage": int(a.get("physicalDamageDealtToChampions", 0) or 0),
+                "magic_damage": int(a.get("magicDamageDealtToChampions", 0) or 0),
+                "items": [a[f"item{i}"] for i in range(6) if a.get(f"item{i}")],
+                "is_afk": bool(afk_info.get("is_afk", False)),
+                "afk_since_min": afk_info.get("afk_since_min"),
+                "afk_minutes": int(afk_info.get("afk_minutes", 0) or 0),
+            }
+        )
+
+    afk_alerts = []
+    for p_info in participants:
+        ppid = int(p_info["participantId"])
+        afk_info = afk_map.get(ppid, {})
+        if afk_info.get("is_afk"):
+            afk_alerts.append(
+                {
+                    "champion": p_info["championName"],
+                    "position": p_info.get("teamPosition", ""),
+                    "team": "aliado" if int(p_info["teamId"]) == my_team else "inimigo",
+                    "afk_since_min": afk_info.get("afk_since_min"),
+                    "afk_minutes": int(afk_info.get("afk_minutes", 0) or 0),
+                }
+            )
+
+    ally_active = [p_info for p_info in allies if not afk_map.get(int(p_info["participantId"]), {}).get("is_afk")]
+    enemy_active = [p_info for p_info in enemies if not afk_map.get(int(p_info["participantId"]), {}).get("is_afk")]
+    raw_gold_diff = sum(int(p_info.get("goldEarned", 0) or 0) for p_info in allies) - sum(
+        int(p_info.get("goldEarned", 0) or 0) for p_info in enemies
+    )
+    active_gold_diff = sum(int(p_info.get("goldEarned", 0) or 0) for p_info in ally_active) - sum(
+        int(p_info.get("goldEarned", 0) or 0) for p_info in enemy_active
+    )
+    team_state = {
+        "ended_in_surrender": bool(me.get("gameEndedInSurrender", False)),
+        "ally_active_count": len(ally_active),
+        "enemy_active_count": len(enemy_active),
+        "raw_gold_diff": raw_gold_diff,
+        "active_gold_diff": active_gold_diff,
+        "afk_alerts": afk_alerts,
+    }
 
     # Enemy threat ordering
     def threat_score(e: dict[str, Any]) -> float:
@@ -121,6 +183,8 @@ def build_dossier_v2_data(
             "items": [me[f"item{i}"] for i in range(6) if me.get(f"item{i}")],
         },
         "allies": allies,
+        "allies_summary": allies_summary,
+        "team_state": team_state,
         "enemies_ranked": enemies_ranked,
         "enemy_damage_totals": {
             "physical": sum(e["physicalDamageDealtToChampions"] for e in enemies),
@@ -162,9 +226,14 @@ def render_dossier_v2(data: dict[str, Any], items_map: dict[int, dict[str, Any]]
             f"Inibidores:{o.get('inhibitor', {}).get('kills', 0)}"
         )
 
+    team_state = data.get("team_state") or {}
+    res_label = "VITÓRIA" if data["win"] else "DERROTA"
+    if team_state.get("ended_in_surrender"):
+        res_label += " (FF/Surrender)"
+
     lines = [
         f"=== DOSSIÊ v2 DA PARTIDA {data['match_id']} ===",
-        f"Duração: {data['duration_min']:.1f} min | Resultado: {'VITÓRIA' if data['win'] else 'DERROTA'} | Patch: {data['patch_version']}",
+        f"Duração: {data['duration_min']:.1f} min | Resultado: {res_label} | Patch: {data['patch_version']}",
         f"Jogador: {p['champion']} ({p['position']}) | KDA: {p['kills']}/{p['deaths']}/{p['assists']} | CS: {p['cs']} ({p['cs_per_min']:.1f}/min)",
         f"Dano Causado a Campeões: {p['damage_to_champions']:,} | Ouro: {p['gold_earned']:,}",
         f"Build Final do Jogador: {fmt_items(p['items'])}",
@@ -180,6 +249,29 @@ def render_dossier_v2(data: dict[str, Any], items_map: dict[int, dict[str, Any]]
 
     if data.get("champion_evaluation"):
         lines.extend(["", "--- AVALIAÇÃO ESPECIALIZADA DO CAMPEÃO ---", data["champion_evaluation"]["summary"]])
+
+    if team_state.get("afk_alerts"):
+        lines.extend(["", "--- ALERTA DE PARTIDA DESBALANCEADA (AFK / 4v5) ---"])
+        lines.append(
+            f"Ativos: {team_state['ally_active_count']}v{team_state['enemy_active_count']} | "
+            f"Ouro Nominal: {team_state['raw_gold_diff']:+d}g | "
+            f"Ouro Ativo (sem AFK): {team_state['active_gold_diff']:+d}g"
+        )
+        for alert in team_state["afk_alerts"]:
+            lines.append(
+                f"- {alert['champion']} ({alert['position']}, {alert['team']}) "
+                f"[AFK desde {alert['afk_since_min']}m | {alert['afk_minutes']} min inativo]"
+            )
+
+    if data.get("allies_summary"):
+        lines.extend(["", "--- TIME ALIADO (CONTEXTO DA COMP) ---"])
+        for a in data["allies_summary"]:
+            afk_tag = f" [AFK desde {a['afk_since_min']}m]" if a.get("is_afk") else ""
+            lines.append(
+                f"- {a['champion']} ({a['position']}){afk_tag}: {a['kda']} | Lvl {a['level']} | "
+                f"CS: {a['cs']} | Ouro: {a['gold_earned']:,} | Dano: {a['damage_to_champions']:,} "
+                f"(Fís:{a['physical_damage']:,} / Mág:{a['magic_damage']:,}) | Itens: {fmt_items(a['items'])}"
+            )
 
     lines.extend(["", "--- TIME INIMIGO (ORDENADO POR AMEAÇA REAL AO JOGADOR) ---"])
     for e in data["enemies_ranked"]:
